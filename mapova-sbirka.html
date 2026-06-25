@@ -1,0 +1,2175 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>kam–kudy</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ink: #222; --ink-soft: #555; --paper: #f7f7f7; --white: #fff;
+    --surface: #efefef; --border: #d4d4d4; --border-strong: #bbb;
+    --shadow: rgba(0,0,0,0.07); --shadow-md: rgba(0,0,0,0.13);
+  }
+  body { font-family: 'Inter', sans-serif; background: var(--paper); color: var(--ink); min-height: 100vh; }
+
+  /* HEADER */
+  header {
+    padding: 1.4rem 2.5rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--white);
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 1px 0 var(--border);
+  }
+  .header-title {
+    font-family: 'Inter', sans-serif; font-weight: 600; font-size: 1.55rem;
+    letter-spacing: -0.02em; cursor: pointer; user-select: none;
+  }
+  .header-title em { font-style: italic; font-weight: 300; color: #aaa; }
+
+  /* BUTTONS */
+  .btn {
+    font-family: 'Inter', sans-serif; font-size: 0.75rem; font-weight: 500;
+    letter-spacing: 0.07em; text-transform: uppercase; padding: 0.5rem 1.1rem;
+    border: none; border-radius: 4px; cursor: pointer; transition: background 0.13s, color 0.13s;
+    white-space: nowrap; line-height: 1;
+  }
+  .btn-primary { background: #2b2b2b; color: #fff; }
+  .btn-primary:hover { background: #111; }
+  .btn-ghost { background: transparent; color: var(--ink); border: 1px solid var(--border-strong); }
+  .btn-ghost:hover { background: var(--surface); }
+  .btn-danger { background: transparent; color: #c0392b; border: 1px solid #e8b4b0; }
+  .btn-danger:hover { background: #fdf2f1; }
+  .btn-sm { padding: 0.35rem 0.8rem; font-size: 0.7rem; }
+  .btn-dashed {
+    background: transparent; color: var(--ink-soft); border: 1.5px dashed var(--border-strong);
+    border-radius: 4px; width: 100%; padding: 0.6rem; font-size: 0.75rem; font-weight: 500;
+    letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer;
+    transition: border-color 0.13s, color 0.13s; font-family: 'Inter', sans-serif;
+  }
+  .btn-dashed:hover { border-color: #888; color: var(--ink); }
+
+  /* VIEWS */
+  #view-list, #view-detail { animation: fadeIn 0.22s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* LIST VIEW */
+  #view-list { padding: 2.5rem 2.5rem; max-width: 1200px; margin: 0 auto; }
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 1.4rem;
+    margin-top: 0;
+  }
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: box-shadow 0.15s, transform 0.15s;
+    box-shadow: 0 1px 4px var(--shadow);
+  }
+  .card:hover { box-shadow: 0 4px 16px var(--shadow-md); transform: translateY(-2px); }
+  .card-thumb {
+    width: 100%; height: 170px;
+    background: var(--surface);
+    position: relative; overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-thumb iframe {
+    width: 100%; height: 100%;
+    border: none; pointer-events: none;
+    transform: scale(1); transform-origin: top left;
+  }
+  .card-thumb-empty {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    color: #ccc; font-size: 2.5rem;
+  }
+  .card-body { padding: 1rem 1.1rem 1.1rem; }
+  .card-name {
+    font-family: 'Inter', sans-serif; font-weight: 600; font-size: 1.05rem;
+    letter-spacing: -0.01em; margin-bottom: 0.3rem;
+  }
+  .card-meta { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.35rem; }
+  .card-date { font-size: 0.75rem; color: var(--ink-soft); }
+  .badge {
+    font-size: 0.65rem; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase;
+    background: var(--surface); color: var(--ink-soft); border: 1px solid var(--border);
+    border-radius: 3px; padding: 0.18rem 0.5rem;
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center; padding: 5rem 2rem; color: var(--ink-soft);
+    grid-column: 1/-1;
+  }
+  .empty-icon { font-size: 3.5rem; margin-bottom: 1rem; opacity: 0.4; }
+  .empty-state h2 { font-family: 'Inter', sans-serif; font-weight: 300; font-size: 1.4rem; margin-bottom: 0.5rem; }
+  .empty-state p { font-size: 0.85rem; color: #aaa; }
+
+  /* DETAIL VIEW */
+  #view-detail { display: none; padding: 0; }
+  .detail-topbar {
+    padding: 1rem 2.5rem;
+    display: flex; align-items: center; gap: 0.8rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--white);
+    position: sticky; top: 57px; z-index: 90;
+  }
+  .detail-topbar-spacer { flex: 1; }
+  .detail-content { max-width: 1100px; margin: 0 auto; padding: 2.5rem 2.5rem 5rem; }
+  .detail-title {
+    font-family: 'Inter', sans-serif; font-weight: 600; font-size: 2rem;
+    letter-spacing: -0.02em; margin-bottom: 0.4rem; line-height: 1.2;
+  }
+  .detail-date { font-size: 0.8rem; color: var(--ink-soft); margin-bottom: 1rem; }
+  .detail-desc { font-size: 0.95rem; color: var(--ink-soft); line-height: 1.6; margin-bottom: 0.5rem; }
+
+  /* SECTION TITLES */
+  .section-label {
+    font-size: 0.72rem; font-weight: 500; text-transform: uppercase;
+    letter-spacing: 0.09em; color: #aaa; margin-bottom: 1rem; margin-top: 2rem;
+  }
+
+  /* ELEVATION PROFILE */
+  .elev-wrap { margin-bottom: 2rem; margin-top: 2rem; }
+  .elev-header { display: flex; align-items: center; margin-bottom: 0.5rem; position: relative; }
+  .elev-header-label { font-size: 16px; font-weight: 700; color: #818181; white-space: nowrap; }
+  .elev-header-stats { display: flex; gap: 1.4rem; align-items: center; position: absolute; left: 50%; transform: translateX(-50%); }
+  .elev-header-stats span { font-size: 16px; font-weight: 700; color: #818181; display: flex; align-items: center; gap: 0.4rem; white-space: nowrap; }
+  .elev-svg { display: block; width: 100%; height: auto; cursor: pointer; }
+  .elev-zone { cursor: pointer; }
+  .elev-leg-name { font-family: 'Inter', sans-serif; pointer-events: none; }
+  .elev-leg-km { font-family: 'Inter', sans-serif; pointer-events: none; }
+  /* Mobile stage nav (hidden on desktop) */
+  .elev-mobile-nav { display: none; }
+  /* Stats badges in detail */
+  .leg-stats-row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+  .leg-stats-row .stat-badge { background: var(--white); border: 1px solid var(--border); }
+
+  /* LEG CONTENT */
+  .leg { margin-bottom: 3rem; padding-top: 0.5rem; }
+  .leg + .leg { border-top: 1px solid var(--border); padding-top: 2rem; }
+  .leg-name-row { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1rem; }
+  .leg-name {
+    font-family: 'Inter', sans-serif; font-weight: 600; font-size: 1.15rem;
+    letter-spacing: -0.01em;
+  }
+  .leg-desc { font-size: 0.9rem; color: var(--ink-soft); line-height: 1.6; margin-bottom: 0.9rem; }
+  .leg-edit-btn {
+    font-size: 0.78rem; font-weight: 400; font-family: 'Inter', sans-serif;
+    color: var(--ink-soft); background: none; border: none; padding: 0;
+    cursor: pointer; text-decoration: underline; text-underline-offset: 2px;
+    transition: color 0.15s; white-space: nowrap;
+  }
+  .leg-edit-btn:hover { color: var(--ink); }
+  .leg-desc ul { padding-left: 1.3rem; margin: 0.3rem 0; }
+  .leg-desc li { margin-bottom: 0.2rem; }
+
+  /* RICH EDITOR */
+  .rich-editor-wrap { border: 1px solid var(--border); border-radius: 5px; background: var(--white); overflow: hidden; transition: border-color 0.13s; }
+  .rich-editor-wrap:focus-within { border-color: #888; }
+  .rich-editor-toolbar {
+    display: flex; gap: 0.2rem; padding: 0.3rem 0.5rem;
+    border-bottom: 1px solid var(--border); background: #f0f0f0;
+  }
+  .rich-editor-toolbar button {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 3px; width: 1.75rem; height: 1.75rem;
+    cursor: pointer; font-size: 0.82rem; font-family: 'Inter', sans-serif;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--ink); transition: background 0.1s;
+  }
+  .rich-editor-toolbar button:hover { background: var(--surface); }
+  .rich-editor-toolbar select {
+    font-family: 'Inter', sans-serif; font-size: 0.75rem;
+    border: 1px solid var(--border); border-radius: 3px;
+    background: var(--white); color: var(--ink);
+    padding: 0 0.3rem; height: 1.75rem; cursor: pointer; outline: none;
+  }
+  .rich-editor-toolbar .toolbar-sep { width: 1px; background: var(--border); margin: 0.2rem 0.1rem; }
+  .rich-editor {
+    padding: 0.55rem 0.8rem; min-height: 90px; outline: none;
+    font-size: 0.88rem; font-family: 'Inter', sans-serif;
+    color: var(--ink); line-height: 1.6;
+  }
+  .rich-editor ul { padding-left: 1.3rem; margin: 0.2rem 0; }
+  .rich-editor p { margin: 0; }
+  .rich-editor h2 { font-family: 'Inter', sans-serif; font-size: 1.1rem; font-weight: 600; margin: 0.5rem 0 0.1rem; }
+  .rich-editor h3 { font-family: 'Inter', sans-serif; font-size: 0.95rem; font-weight: 600; margin: 0.4rem 0 0.1rem; }
+  .leg-desc h2 { font-family: 'Inter', sans-serif; font-size: 1.05rem; font-weight: 600; color: var(--ink); margin: 0.8rem 0 0.2rem; }
+  .leg-desc h3 { font-family: 'Inter', sans-serif; font-size: 0.9rem; font-weight: 600; color: var(--ink); margin: 0.6rem 0 0.15rem; }
+  .leg-map-wrap {
+    position: relative; border-radius: 6px; overflow: hidden;
+    border: 1px solid var(--border); background: var(--surface);
+    height: 360px; margin-bottom: 1rem;
+  }
+  .leg-map-wrap iframe { width: 100%; height: 100%; border: none; display: block; }
+  .map-overlay-btn {
+    position: absolute; top: 10px; right: 10px; z-index: 10;
+    font-family: 'Inter', sans-serif; font-size: 0.7rem; font-weight: 500;
+    letter-spacing: 0.05em; text-transform: uppercase;
+    background: rgba(255,255,255,0.92); color: var(--ink);
+    border: 1px solid var(--border-strong); border-radius: 4px;
+    padding: 0.35rem 0.75rem; text-decoration: none;
+    box-shadow: 0 1px 4px var(--shadow-md);
+    transition: background 0.12s;
+  }
+  .map-overlay-btn:hover { background: #fff; }
+
+  /* CAROUSEL */
+  .leg-carousel { position: relative; margin-top: 1rem; border-radius: 8px; overflow: hidden; background: var(--surface); border: 1px solid var(--border); }
+  .leg-carousel-track { display: flex; transition: transform 0.3s ease; }
+  .carousel-slide { flex: 0 0 50%; min-width: 0; position: relative; border-right: 1px solid var(--border); }
+  .carousel-slide:last-child { border-right: none; }
+  .carousel-slide img {
+    width: 100%; height: 190px; object-fit: cover;
+    display: block; background: var(--surface);
+  }
+  .carousel-slide a img { cursor: zoom-in; }
+  .carousel-caption {
+    padding: 0.4rem 0.7rem; font-size: 0.74rem; color: var(--ink-soft);
+    font-style: italic; min-height: 1.65rem; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+    background: var(--white); border-top: 1px solid var(--border);
+  }
+  .carousel-btn {
+    position: absolute; top: calc(50% - 0.85rem); transform: translateY(-50%);
+    background: rgba(255,255,255,0.9); border: 1px solid var(--border-strong);
+    border-radius: 50%; width: 1.9rem; height: 1.9rem;
+    font-size: 1rem; cursor: pointer; display: flex; align-items: center;
+    justify-content: center; box-shadow: 0 1px 4px var(--shadow-md);
+    transition: background 0.12s; z-index: 5; line-height: 1;
+  }
+  .carousel-btn:hover { background: #fff; }
+  .carousel-btn-prev { left: 0.5rem; }
+  .carousel-btn-next { right: 0.5rem; }
+  .carousel-btn:disabled { opacity: 0.2; cursor: default; }
+  .carousel-counter {
+    position: absolute; bottom: 2.4rem; right: 0.6rem;
+    background: rgba(0,0,0,0.4); color: #fff;
+    font-size: 0.68rem; font-weight: 500; border-radius: 20px;
+    padding: 0.15rem 0.55rem; pointer-events: none;
+  }
+  .carousel-single .carousel-btn { display: none; }
+  .carousel-single .carousel-counter { display: none; }
+  .photo-broken-msg { display: none; }
+  .carousel-slide.photo-broken .photo-broken-msg {
+    display: flex; align-items: center; justify-content: center;
+    height: 190px; color: #bbb; font-size: 0.8rem; background: var(--surface);
+  }
+  .carousel-slide.photo-broken img { display: none; }
+  .media-label { font-size: 0.78rem; color: #aaa; margin-top: 0.35rem; font-style: italic; }
+
+  /* TRANSPORT CARDS */
+  .transport-section-label {
+    display: flex; align-items: center; gap: 0.5rem;
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: #818181; margin-bottom: 0.6rem;
+  }
+  .transport-section-label::before {
+    content: ''; display: inline-block; width: 7px; height: 7px;
+    border-radius: 50%; background: #1EAE00; flex-shrink: 0;
+  }
+  .transport-card {
+    background: var(--white); border: 1px solid var(--border); border-radius: 10px;
+    margin-bottom: 0.6rem; overflow: hidden;
+    box-shadow: 0 1px 3px var(--shadow);
+  }
+  .transport-card-head {
+    padding: 0.85rem 1rem; cursor: pointer;
+    display: flex; align-items: center; gap: 1rem;
+    user-select: none;
+  }
+  .transport-card-head:hover { background: var(--surface); }
+  /* Time column */
+  .tc-time {
+    display: flex; flex-direction: column; align-items: flex-start;
+    flex-shrink: 0; min-width: 3.8rem;
+  }
+  .tc-time-dep { font-size: 1.45rem; font-weight: 700; color: var(--ink); line-height: 1; letter-spacing: -0.02em; }
+  .tc-time-date { font-size: 0.72rem; color: #818181; margin-top: 3px; }
+  .tc-time-arr { font-size: 0.72rem; color: #818181; margin-top: 1px; }
+  /* Info column */
+  .tc-info { flex: 1; min-width: 0; }
+  .tc-route { font-size: 0.88rem; font-weight: 600; color: var(--ink); margin-bottom: 0.3rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tc-badges { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .tc-badge {
+    display: inline-flex; align-items: center; gap: 0.2rem;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 5px; padding: 0.1rem 0.45rem;
+    font-size: 0.72rem; font-weight: 500; color: var(--ink-soft);
+  }
+  /* Meta column */
+  .tc-meta {
+    display: flex; flex-direction: column; align-items: flex-end;
+    flex-shrink: 0; text-align: right;
+  }
+  .tc-duration { font-size: 0.82rem; font-weight: 500; color: var(--ink-soft); }
+  .tc-transfers { font-size: 0.72rem; color: #818181; margin-top: 2px; }
+  /* Arrow */
+  .transport-arrow {
+    font-size: 0.75rem; color: #bbb; flex-shrink: 0;
+    transition: transform 0.2s;
+  }
+  .transport-arrow.open { transform: rotate(180deg); }
+  .transport-body { display: none; border-top: 1px solid var(--border); }
+  .transport-body.open { display: block; }
+  .transport-body iframe { width: 100%; height: 420px; border: none; display: block; }
+  .transport-loading { padding: 0.85rem 1rem; font-size: 0.8rem; color: #aaa; }
+  .transport-fallback { padding: 0.85rem 1rem; }
+  .transport-fallback a { color: var(--ink-soft); font-size: 0.85rem; }
+
+  /* OVERVIEW */
+  .overview-wrap {
+    border-radius: 6px; overflow: hidden; border: 1px solid var(--border);
+    height: 500px; margin-top: 0.5rem;
+  }
+  .overview-wrap iframe { width: 100%; height: 100%; border: none; display: block; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.38);
+    display: flex; align-items: flex-start; justify-content: center;
+    z-index: 200; padding: 2rem 1rem; overflow-y: auto;
+  }
+  .modal-overlay.hidden { display: none; }
+  .modal {
+    background: var(--white); border-radius: 10px; width: 100%; max-width: 760px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.16); overflow: hidden;
+    position: relative; margin: auto;
+    display: flex; flex-direction: column;
+  }
+  .modal-header {
+    padding: 1.3rem 1.7rem; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .modal-title { font-weight: 600; font-size: 1.15rem; letter-spacing: -0.01em; }
+  .modal-close {
+    background: none; border: none; cursor: pointer; font-size: 1.1rem;
+    color: #aaa; line-height: 1; padding: 0.4rem; border-radius: 4px;
+    transition: background 0.12s, color 0.12s;
+  }
+  .modal-close:hover { color: var(--ink); background: var(--surface); }
+  .modal-body { padding: 1rem 1rem 1.2rem; overflow-y: auto; max-height: calc(100vh - 200px); background: #ebebeb; }
+  .modal-footer {
+    padding: 1rem 1.7rem; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 1rem; background: var(--white);
+    box-shadow: 0 -2px 8px rgba(0,0,0,0.04);
+    flex-shrink: 0;
+  }
+  .footer-status {
+    display: flex; align-items: center; gap: 0.45rem;
+    font-size: 0.76rem; color: #aaa; transition: color 0.2s;
+  }
+  .footer-status .dot {
+    width: 6px; height: 6px; border-radius: 50%; background: #ccc; flex-shrink: 0;
+    transition: background 0.2s;
+  }
+  .footer-status.is-saving { color: var(--ink-soft); }
+  .footer-status.is-saving .dot { background: #2d5fb8; animation: dotPulse 1.2s ease-in-out infinite; }
+  .footer-status.is-saved { color: #1a8a3f; }
+  .footer-status.is-saved .dot { background: #1a8a3f; }
+  .footer-status.is-error { color: #b8362a; }
+  .footer-status.is-error .dot { background: #b8362a; }
+  @keyframes dotPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.5); opacity: 0.5; }
+  }
+  .footer-actions { display: flex; align-items: center; gap: 0.5rem; }
+  .btn-text {
+    background: transparent; border: none; color: var(--ink-soft);
+    font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 500;
+    padding: 0.65rem 0.8rem; cursor: pointer; border-radius: 4px;
+    text-decoration: underline; text-decoration-color: transparent;
+    text-underline-offset: 3px; transition: color 0.13s, text-decoration-color 0.13s;
+  }
+  .btn-text:hover { color: var(--ink); text-decoration-color: var(--border-strong); }
+
+  /* ── FORM PRIMITIVES ── */
+  .form-group { margin-bottom: 1.1rem; }
+  .form-label {
+    display: block; font-size: 0.72rem; font-weight: 500; text-transform: uppercase;
+    letter-spacing: 0.07em; color: #888; margin-bottom: 0.4rem;
+  }
+  .form-input, .form-textarea {
+    width: 100%; font-family: 'Inter', sans-serif; font-size: 0.88rem;
+    color: var(--ink); background: var(--white);
+    border: 1px solid var(--border); border-radius: 5px;
+    padding: 0.55rem 0.8rem; outline: none;
+    transition: border-color 0.13s, box-shadow 0.13s;
+  }
+  .form-input:focus, .form-textarea:focus {
+    border-color: var(--ink); box-shadow: 0 0 0 3px rgba(34,34,34,0.06);
+  }
+  .form-textarea { resize: vertical; min-height: 70px; line-height: 1.5; }
+  .form-hint { font-size: 0.72rem; color: #aaa; margin-top: 0.3rem; }
+
+  /* ── SECTIONS (numbered) ── */
+  .m-section {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 9px; padding: 1.25rem 1.4rem;
+    margin-bottom: 0.75rem;
+  }
+  .m-section:last-child { margin-bottom: 0; }
+  .m-section-head {
+    display: flex; align-items: baseline; gap: 0.55rem;
+    padding-bottom: 0.55rem; margin-bottom: 1.15rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .m-section-num { font-size: 0.7rem; font-weight: 500; color: #bbb; letter-spacing: 0.04em; }
+  .m-section-title {
+    font-size: 0.78rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.09em; color: var(--ink);
+  }
+  .m-section-hint { font-size: 0.75rem; color: #aaa; margin-left: auto; font-weight: 400; text-transform: none; letter-spacing: 0; }
+
+  /* ── FIELD + LABEL ── */
+  .m-field { margin-bottom: 1.05rem; }
+  .m-field:last-child { margin-bottom: 0; }
+  .m-label {
+    display: flex; align-items: center; gap: 0.3rem;
+    font-size: 0.8rem; font-weight: 500; color: var(--ink);
+    margin-bottom: 0.4rem;
+  }
+  .m-label-req { color: #b8362a; }
+  .m-label-opt { font-size: 0.74rem; color: #aaa; font-weight: 400; }
+  .m-field-error {
+    font-size: 0.74rem; color: #b8362a; margin-top: 0.35rem;
+    display: none; align-items: center; gap: 0.3rem;
+  }
+  .m-field-error::before { content: '⚠'; font-size: 0.78rem; }
+  .m-field.has-error .m-field-error { display: flex; }
+  .m-field.has-error .form-input { border-color: #b8362a; box-shadow: 0 0 0 3px rgba(184,54,42,0.08); }
+
+  /* ── DATE RANGE ── */
+  .date-range-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .date-range-row.is-single { grid-template-columns: 1fr; }
+  .date-wrap { position: relative; }
+  .date-wrap::before {
+    content: ''; position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%);
+    width: 13px; height: 13px; pointer-events: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'><rect x='3' y='4' width='18' height='18' rx='2'/><line x1='16' y1='2' x2='16' y2='6'/><line x1='8' y1='2' x2='8' y2='6'/><line x1='3' y1='10' x2='21' y2='10'/></svg>");
+    background-size: contain; background-repeat: no-repeat;
+  }
+  .date-wrap .form-input { padding-left: 2.1rem; }
+  .day-toggle {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    font-size: 0.78rem; color: var(--ink-soft); cursor: pointer;
+    user-select: none; margin-top: 0.5rem;
+  }
+  .day-toggle input { accent-color: var(--ink); cursor: pointer; }
+
+  /* ── RICH EDITOR ── */
+  .rich-editor-wrap {
+    border: 1px solid var(--border); border-radius: 5px;
+    background: var(--white); overflow: hidden;
+    transition: border-color 0.13s, box-shadow 0.13s;
+  }
+  .rich-editor-wrap:focus-within {
+    border-color: var(--ink); box-shadow: 0 0 0 3px rgba(34,34,34,0.06);
+  }
+  .rich-editor-toolbar {
+    display: flex; align-items: center; gap: 0.15rem;
+    padding: 0.3rem 0.45rem; background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .rich-editor-toolbar button {
+    background: transparent; border: 1px solid transparent;
+    border-radius: 4px; width: 1.7rem; height: 1.7rem;
+    cursor: pointer; font-size: 0.82rem; font-family: 'Inter', sans-serif;
+    color: var(--ink-soft); display: flex; align-items: center; justify-content: center;
+    transition: background 0.1s, color 0.1s;
+  }
+  .rich-editor-toolbar button:hover { background: var(--white); color: var(--ink); border-color: var(--border); }
+  .rich-editor-toolbar select {
+    font-family: 'Inter', sans-serif; font-size: 0.76rem; border: 1px solid transparent;
+    background: transparent; color: var(--ink-soft); padding: 0 0.4rem; height: 1.7rem;
+    cursor: pointer; border-radius: 4px; outline: none;
+  }
+  .rich-editor-toolbar select:hover { background: var(--white); border-color: var(--border); }
+  .toolbar-sep { width: 1px; height: 1rem; background: var(--border); margin: 0 0.1rem; }
+  .rich-editor {
+    padding: 0.65rem 0.85rem; min-height: 80px; outline: none;
+    font-size: 0.9rem; font-family: 'Inter', sans-serif;
+    color: var(--ink); line-height: 1.6;
+  }
+  .rich-editor ul { padding-left: 1.3rem; margin: 0.2rem 0; }
+  .rich-editor p { margin: 0; }
+  .rich-editor h2 { font-size: 1.05rem; font-weight: 600; margin: 0.5rem 0 0.15rem; }
+  .rich-editor h3 { font-size: 0.95rem; font-weight: 600; margin: 0.4rem 0 0.1rem; }
+
+  /* ── OVERVIEW FIELD ── */
+  .overview-field-wrap { position: relative; }
+  .overview-help-btn {
+    position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%);
+    background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
+    padding: 0.22rem 0.55rem; font-size: 0.7rem; color: var(--ink-soft);
+    cursor: pointer; font-family: 'Inter', sans-serif;
+    display: flex; align-items: center; gap: 0.25rem;
+    transition: background 0.12s;
+  }
+  .overview-help-btn:hover { background: var(--white); }
+  .overview-field-wrap .form-input { padding-right: 6rem; }
+
+  /* ── ZIP IMPORT CARD ── */
+  .import-zip {
+    display: flex; align-items: center; gap: 0.85rem;
+    background: #eef3fc; border: 1px solid #c5d3ec;
+    border-radius: 6px; padding: 0.85rem 1rem;
+    margin-bottom: 0.6rem; cursor: pointer;
+    transition: background 0.13s, border-color 0.13s;
+  }
+  .import-zip:hover { background: #e3ecf9; border-color: #a8bde0; }
+  .import-zip-icon {
+    flex-shrink: 0; width: 34px; height: 34px;
+    background: var(--white); border: 1px solid #c5d3ec;
+    border-radius: 5px; display: flex; align-items: center; justify-content: center; color: #2d5fb8;
+  }
+  .import-zip-icon svg { width: 17px; height: 17px; }
+  .import-zip-body { flex: 1; min-width: 0; }
+  .import-zip-title { font-size: 0.88rem; font-weight: 600; color: #2d5fb8; margin-bottom: 0.1rem; }
+  .import-zip-sub { font-size: 0.76rem; color: var(--ink-soft); }
+  .import-zip-arrow { color: #2d5fb8; font-size: 1rem; flex-shrink: 0; }
+  #zip-import-status { font-size: 0.75rem; color: var(--ink-soft); }
+
+  /* ── OR DIVIDER ── */
+  .or-divider {
+    display: flex; align-items: center; gap: 0.7rem;
+    color: #bbb; font-size: 0.7rem; text-transform: uppercase;
+    letter-spacing: 0.1em; font-weight: 500; margin: 0.75rem 0;
+  }
+  .or-divider::before, .or-divider::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  /* ── LEG CARDS ── */
+  .leg-list { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 0.6rem; }
+  .leg-card {
+    border: 1px solid var(--border); border-radius: 6px;
+    background: var(--white); overflow: hidden;
+    transition: border-color 0.13s;
+  }
+  .leg-card.open { border-color: var(--border-strong); box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
+  .leg-card-head {
+    display: flex; align-items: center; gap: 0.6rem;
+    padding: 0.65rem 0.85rem; cursor: pointer; user-select: none;
+    background: var(--surface); transition: background 0.12s;
+  }
+  .leg-card-head:hover { background: #e8e8e8; }
+  .leg-card.open .leg-card-head { background: var(--white); border-bottom: 1px solid var(--border); }
+  .leg-card-num { font-size: 0.76rem; font-weight: 600; color: #bbb; min-width: 1.4rem; flex-shrink: 0; }
+  .leg-card-name {
+    font-size: 0.92rem; font-weight: 500; flex: 1; min-width: 0;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    color: var(--ink);
+  }
+  .leg-card-name.empty { color: #bbb; font-weight: 400; font-style: italic; }
+  .leg-card-stats { display: flex; gap: 0.5rem; flex-shrink: 0; }
+  .leg-card-stat { font-size: 0.74rem; color: var(--ink-soft); }
+  .leg-card-toggle { font-size: 0.7rem; color: #bbb; transition: transform 0.2s; flex-shrink: 0; }
+  .leg-card.open .leg-card-toggle { transform: rotate(180deg); }
+  .leg-remove {
+    background: none; border: none; cursor: pointer; color: #ccc;
+    width: 1.6rem; height: 1.6rem; border-radius: 4px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; transition: background 0.12s, color 0.12s;
+  }
+  .leg-remove:hover { background: #fdf2f1; color: #b8362a; }
+  .leg-card-body { display: none; padding: 1.1rem 1rem 1.2rem; background: var(--surface); }
+  .leg-card.open .leg-card-body { display: block; }
+
+  /* Leg inner fields */
+  .leg-field { margin-bottom: 0.85rem; }
+  .leg-field:last-child { margin-bottom: 0; }
+  .leg-sub-label {
+    font-size: 0.7rem; font-weight: 500; text-transform: uppercase;
+    letter-spacing: 0.07em; color: #aaa; margin-bottom: 0.35rem;
+    display: flex; align-items: center; gap: 0.4rem;
+  }
+  .leg-sub-opt { font-weight: 400; color: #ccc; text-transform: none; letter-spacing: 0; }
+  .leg-field .form-input, .leg-field .rich-editor-wrap { background: var(--white); }
+  .leg-field .form-textarea { background: var(--white); min-height: 50px; }
+
+  /* GPX row */
+  .gpx-row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+  .gpx-filename { font-size: 0.78rem; color: var(--ink-soft); font-style: italic; }
+  .stats-pills { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.5rem; }
+  .stat-pill {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 20px; padding: 0.22rem 0.65rem;
+    font-size: 0.74rem; color: var(--ink-soft);
+    display: flex; align-items: center; gap: 0.3rem;
+  }
+  .stat-pill strong { color: var(--ink); font-weight: 600; }
+
+  /* Photos grid */
+  .photos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 0.45rem; margin-bottom: 0.5rem;
+  }
+  .photo-tile {
+    position: relative; aspect-ratio: 4/3;
+    background: var(--surface-2, #e6e6e3); border: 1px solid var(--border);
+    border-radius: 5px; overflow: hidden;
+  }
+  .photo-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-tile-caption {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.6), transparent);
+    color: #fff; padding: 0.65rem 0.45rem 0.3rem;
+    font-size: 0.68rem; font-style: italic;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .photo-tile-remove {
+    position: absolute; top: 0.3rem; right: 0.3rem;
+    background: rgba(0,0,0,0.5); color: white; border: none;
+    border-radius: 50%; width: 1.35rem; height: 1.35rem;
+    cursor: pointer; font-size: 0.65rem;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity 0.13s;
+  }
+  .photo-tile:hover .photo-tile-remove { opacity: 1; }
+  .photo-tile-remove:hover { background: #b8362a; }
+  .photo-add-tile {
+    aspect-ratio: 4/3; background: var(--white);
+    border: 1.5px dashed var(--border-strong);
+    border-radius: 5px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 0.2rem;
+    cursor: pointer; color: var(--ink-soft); font-size: 0.72rem;
+    transition: border-color 0.13s, background 0.13s;
+  }
+  .photo-add-tile:hover { border-color: var(--ink); background: var(--surface); }
+  .photo-add-tile-icon { font-size: 1.1rem; }
+
+  /* Photo add form */
+  .photo-add-form {
+    border: 1px solid var(--border); border-radius: 5px;
+    background: var(--white); padding: 0.85rem 0.9rem;
+    margin-top: 0.5rem;
+  }
+  .photo-add-form .form-input { margin-top: 0.4rem; background: var(--white); }
+  .photo-add-form .form-input:first-child { margin-top: 0; }
+  .photo-add-actions { display: flex; gap: 0.5rem; margin-top: 0.6rem; }
+
+  /* btn-add (dashed full-width) */
+  .btn-add {
+    width: 100%; background: transparent;
+    border: 1.5px dashed var(--border-strong); border-radius: 5px;
+    padding: 0.6rem; font-size: 0.8rem; font-weight: 500;
+    color: var(--ink-soft); cursor: pointer; font-family: 'Inter', sans-serif;
+    transition: border-color 0.13s, color 0.13s, background 0.13s;
+  }
+  .btn-add:hover { border-color: var(--ink); color: var(--ink); background: var(--surface); }
+
+  /* ── TRANSPORT GRID ── */
+  .transport-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+  .transport-col-title {
+    display: flex; align-items: center; gap: 0.4rem;
+    font-size: 0.76rem; font-weight: 500; color: var(--ink-soft);
+    margin-bottom: 0.5rem;
+  }
+  .transport-col-title::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: #1EAE00; flex-shrink: 0;
+  }
+  .transport-col-title.col-back::before { background: #aaa; }
+  .transport-rows { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 0.45rem; }
+  .transport-row { display: flex; flex-direction: column; gap: 0.3rem; }
+  .transport-row .form-input { font-size: 0.82rem; padding: 0.45rem 0.65rem; }
+  .transport-row-inner { display: flex; gap: 0.3rem; align-items: center; }
+  .transport-row-inner .form-input { flex: 1; }
+  .remove-btn {
+    background: none; border: none; cursor: pointer; color: #ccc;
+    width: 1.6rem; height: 1.6rem; border-radius: 4px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; transition: background 0.12s, color 0.12s;
+  }
+  .remove-btn:hover { background: #fdf2f1; color: #b8362a; }
+
+  /* ── UPLOAD ── */
+  .btn-upload {
+    font-family: 'Inter', sans-serif; font-size: 0.76rem; font-weight: 500;
+    background: var(--white); color: var(--ink);
+    border: 1px solid var(--border); border-radius: 4px;
+    padding: 0.45rem 0.75rem; cursor: pointer; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .btn-upload:hover { background: var(--surface); border-color: var(--border-strong); }
+  .btn-upload svg { width: 13px; height: 13px; }
+  .upload-row { display: flex; gap: 0.5rem; align-items: center; }
+  .upload-status { font-size: 0.75rem; color: #aaa; }
+
+  /* CONFIRM DIALOG */
+  .confirm-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.35);
+    display: flex; align-items: center; justify-content: center; z-index: 300;
+  }
+  .confirm-overlay.hidden { display: none; }
+  .confirm-box {
+    background: var(--white); border-radius: 8px; padding: 1.8rem 2rem;
+    max-width: 360px; width: 90%; box-shadow: 0 8px 40px rgba(0,0,0,0.18);
+    text-align: center;
+  }
+  .confirm-box h3 { font-family: 'Inter', sans-serif; font-size: 1.1rem; margin-bottom: 0.6rem; }
+  .confirm-box p { font-size: 0.85rem; color: var(--ink-soft); margin-bottom: 1.4rem; line-height: 1.5; }
+  .confirm-actions { display: flex; gap: 0.6rem; justify-content: center; }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    header { padding: 1rem 1.2rem; }
+    #view-list { padding: 1.5rem 1.2rem; }
+    .detail-content { padding: 1.5rem 1.2rem 4rem; }
+    .detail-topbar { padding: 0.8rem 1.2rem; top: 52px; }
+
+    /* Modal fullscreen on mobile */
+    .modal {
+      width: 100%; max-width: 100%;
+      height: 100dvh; max-height: 100dvh;
+      border-radius: 0; margin: 0;
+    }
+    .modal-body { max-height: calc(100dvh - 130px); }
+
+    /* Leg iframe height on mobile */
+    .leg-map-wrap { height: 220px; }
+    .overview-wrap { height: 220px; }
+
+    /* Elev header — stack vertically on mobile */
+    .elev-header { flex-direction: column; align-items: flex-start; gap: 0.3rem; }
+    .elev-header-stats { position: static; transform: none; }
+
+    /* Elevation profile: hide SVG, show buttons */
+    .elev-svg { display: none; }
+    .elev-mobile-nav {
+      display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.25rem;
+    }
+    .elev-mobile-btn {
+      font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 500;
+      text-align: left; padding: 0.65rem 1rem;
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: 6px; cursor: pointer; color: var(--ink);
+      transition: background 0.13s, border-color 0.13s;
+    }
+    .elev-mobile-btn:hover { background: var(--surface); border-color: var(--border-strong); }
+    .elev-mobile-btn .elev-mobile-km { color: var(--ink-soft); font-weight: 400; }
+
+    /* Topbar buttons smaller */
+    .detail-topbar .btn-sm { padding: 0.3rem 0.65rem; font-size: 0.68rem; }
+
+    /* Rich editor toolbar wraps */
+    .rich-editor-toolbar { flex-wrap: wrap; }
+  }
+
+  /* AUTH */
+  .auth-wrap { min-height: calc(100vh - 65px); display:flex; align-items:center; justify-content:center; padding: 2rem 1rem; }
+  .auth-card { background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 2.5rem 2rem; width: 100%; max-width: 360px; box-shadow: 0 4px 24px var(--shadow); }
+  .auth-logo { font-size: 1.4rem; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 1.8rem; text-align: center; color: var(--ink); }
+  .auth-logo em { font-style: italic; font-weight: 300; color: #aaa; }
+  .auth-tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; }
+  .auth-tab { flex: 1; background: none; border: none; padding: 0.6rem; font-size: 0.82rem; font-weight: 500; font-family: 'Inter', sans-serif; color: var(--ink-soft); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color 0.15s, border-color 0.15s; }
+  .auth-tab.active { color: var(--ink); border-bottom-color: var(--ink); }
+  .auth-input { display: block; width: 100%; padding: 0.6rem 0.8rem; margin-bottom: 0.75rem; font-size: 0.88rem; font-family: 'Inter', sans-serif; border: 1px solid var(--border); border-radius: 6px; background: var(--white); color: var(--ink); outline: none; transition: border-color 0.15s; }
+  .auth-input:focus { border-color: var(--ink); }
+  .auth-error { background: #fdf2f1; color: #c0392b; border: 1px solid #e8b4b0; border-radius: 6px; padding: 0.6rem 0.8rem; font-size: 0.82rem; margin-bottom: 1rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="header-title" onclick="showList()">kam–kudy</span>
+  <div style="display:flex;align-items:center;gap:0.8rem;">
+    <span id="header-user" style="display:none;font-size:0.8rem;color:var(--ink-soft);"></span>
+    <button class="btn btn-ghost btn-sm" id="btn-logout" style="display:none;" onclick="doLogout()">Odhlásit</button>
+    <button class="btn btn-primary" id="btn-new" style="display:none;" onclick="openModal(null)">+ Nový výlet</button>
+  </div>
+</header>
+
+<!-- AUTH VIEW -->
+<div id="view-auth" style="display:none;">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-logo">kam–kudy</div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Přihlásit se</button>
+        <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Registrovat</button>
+      </div>
+      <div id="auth-error" class="auth-error" style="display:none;"></div>
+      <div id="auth-form-login">
+        <input class="auth-input" id="login-username" type="text" placeholder="Uživatelské jméno" autocomplete="username">
+        <input class="auth-input" id="login-password" type="password" placeholder="Heslo" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+        <button class="btn btn-primary" style="width:100%;margin-top:0.2rem;" onclick="doLogin()">Přihlásit se</button>
+      </div>
+      <div id="auth-form-register" style="display:none;">
+        <input class="auth-input" id="reg-username" type="text" placeholder="Uživatelské jméno (min. 2 znaky)" autocomplete="username">
+        <input class="auth-input" id="reg-password" type="password" placeholder="Heslo (min. 6 znaků)" autocomplete="new-password" onkeydown="if(event.key==='Enter')doRegister()">
+        <button class="btn btn-primary" style="width:100%;margin-top:0.2rem;" onclick="doRegister()">Vytvořit účet</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LIST VIEW -->
+<div id="view-list">
+  <div class="cards-grid" id="cards-grid"></div>
+</div>
+
+<!-- DETAIL VIEW -->
+<div id="view-detail">
+  <div class="detail-topbar">
+    <button class="btn btn-ghost btn-sm" onclick="showList()">← Zpět</button>
+    <div class="detail-topbar-spacer"></div>
+    <button class="btn btn-ghost btn-sm" onclick="shareTrip()" id="btn-share" style="display:none;">Sdílet</button>
+    <button class="btn btn-ghost btn-sm auth-only" style="display:none;" onclick="openModal(currentTrip)">Upravit</button>
+    <button class="btn btn-danger btn-sm auth-only" style="display:none;" onclick="confirmDelete(currentTrip.id)">Smazat</button>
+  </div>
+  <div class="detail-content" id="detail-content"></div>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-overlay hidden" id="modal-overlay" onclick="overlayClick(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title">Nový výlet</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body">
+      <!-- filled by JS -->
+    </div>
+    <div class="modal-footer">
+      <div class="footer-status is-dirty" id="footer-status">
+        <span class="dot"></span>
+        <span id="footer-status-text">Neuloženo</span>
+      </div>
+      <div class="footer-actions">
+        <button class="btn-text" onclick="closeModal()">Zrušit</button>
+        <button class="btn btn-primary" onclick="saveTrip()">Uložit výlet <span style="opacity:0.5;font-size:0.78rem">⏎</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE -->
+<div class="confirm-overlay hidden" id="confirm-overlay">
+  <div class="confirm-box">
+    <h3>Smazat výlet?</h3>
+    <p>Tato akce je nevratná. Výlet bude trvale odstraněn.</p>
+    <div class="confirm-actions">
+      <button class="btn btn-ghost" onclick="closeConfirm()">Zrušit</button>
+      <button class="btn btn-danger" onclick="doDelete()">Smazat</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── CONSTANTS ── */
+const STORAGE_KEY = 'mapovaSbirka3';
+const PROXY = '';
+
+/* ── STATE ── */
+let trips = [];
+let currentTrip = null;
+let editingTrip = null;
+let pendingDeleteId = null;
+let currentUser = null;
+
+/* ── STORAGE ── */
+async function loadData() {
+  try {
+    const r = await fetch('/api/trips');
+    if (r.ok) trips = await r.json();
+    else trips = [];
+  } catch { trips = []; }
+}
+async function saveData() {
+  try {
+    await fetch('/api/trips', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(trips)
+    });
+  } catch (e) { console.error('Save failed:', e); }
+}
+
+/* ── XSS HELPERS ── */
+function escHtml(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escAttr(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+/* ── MARKDOWN (safe, runs on already-escaped HTML) ── */
+function renderMarkdown(s) {
+  return escHtml(s)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/\n/g, '<br>');
+}
+
+/* ── RICH TEXT ── */
+const ALLOWED_TAGS = new Set(['B','STRONG','I','EM','UL','LI','BR','P','DIV','SPAN','H2','H3']);
+function sanitizeHtml(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  function clean(node) {
+    [...node.childNodes].forEach(child => {
+      if (child.nodeType === 3) return;
+      if (child.nodeType === 1) {
+        [...child.attributes].forEach(a => child.removeAttribute(a.name));
+        if (!ALLOWED_TAGS.has(child.tagName)) {
+          child.replaceWith(...child.childNodes);
+        } else { clean(child); }
+      } else { child.remove(); }
+    });
+  }
+  clean(doc.body);
+  return doc.body.innerHTML;
+}
+function renderDesc(desc) {
+  if (!desc) return '';
+  if (/<[a-z]/i.test(desc)) return sanitizeHtml(desc);
+  return renderMarkdown(desc); // backwards compat: plain text / markdown
+}
+function execRich(cmd) {
+  document.execCommand(cmd, false, null);
+}
+
+/* ── SRC PARSER ── */
+function parseSrc(code) {
+  if (!code) return '';
+  code = code.trim();
+  if (code.startsWith('http')) return code;
+  const m = code.match(/src=["']([^"']+)["']/);
+  return m ? m[1] : code;
+}
+
+/* ── DATE FORMAT ── */
+function fmtDate(d) {
+  if (!d) return '';
+  const [y,m,day] = d.split('-');
+  if (!y || !m || !day) return d;
+  return `${parseInt(day, 10)}. ${parseInt(m, 10)}. ${y}`;
+}
+
+/* ── VIEWS ── */
+function showList() {
+  document.getElementById('view-auth').style.display = 'none';
+  document.getElementById('view-list').style.display = '';
+  document.getElementById('view-detail').style.display = 'none';
+  currentTrip = null;
+  renderList();
+}
+
+function showDetail(trip) {
+  currentTrip = trip;
+  document.getElementById('view-auth').style.display = 'none';
+  document.getElementById('view-list').style.display = 'none';
+  document.getElementById('view-detail').style.display = 'block';
+  document.getElementById('btn-share').style.display = trip ? '' : 'none';
+  renderDetail(trip);
+  window.scrollTo(0, 0);
+}
+
+/* ── LIST RENDER ── */
+function renderList() {
+  const grid = document.getElementById('cards-grid');
+  if (!trips.length) {
+    grid.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">🗺️</div>
+      <h2>Zatím žádné výlety</h2>
+      <p>Klikněte na <strong>+ Nový výlet</strong> a začněte sbírat trasy.</p>
+    </div>`;
+    return;
+  }
+  grid.innerHTML = trips.map(t => {
+    const firstLegWithMap = (t.legs || []).find(l => l.mapSrc);
+    const thumbSrc = firstLegWithMap ? parseSrc(firstLegWithMap.mapSrc) : '';
+    const legCount = (t.legs || []).length;
+    const thumb = thumbSrc
+      ? `<iframe src="${escAttr(thumbSrc)}" loading="lazy" tabindex="-1" sandbox="allow-scripts allow-same-origin"></iframe>`
+      : `<div class="card-thumb-empty">🗺️</div>`;
+    return `<div class="card" onclick="showDetail(trips.find(x=>x.id===${t.id}))">
+      <div class="card-thumb">${thumb}</div>
+      <div class="card-body">
+        <div class="card-name">${escHtml(t.name)}</div>
+        <div class="card-meta">
+          ${t.date ? `<span class="card-date">${escHtml(t.date)}</span>` : ''}
+          ${legCount ? `<span class="badge">${legCount} ${legCount === 1 ? 'úsek' : legCount < 5 ? 'úseky' : 'úseků'}</span>` : ''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ── DETAIL RENDER ── */
+function renderDetail(trip) {
+  const el = document.getElementById('detail-content');
+  let html = '';
+
+  // Title + meta
+  html += `<h2 class="detail-title">${escHtml(trip.name)}</h2>`;
+  if (trip.date) html += `<div class="detail-date">${escHtml(trip.date)}</div>`;
+  if (trip.desc) html += `<p class="detail-desc">${renderMarkdown(trip.desc)}</p>`;
+
+  // Doprava tam
+  if ((trip.transportThere || []).length) {
+    html += `<div class="transport-section-label">Doprava tam</div>`;
+    html += renderTransportCards(trip.transportThere, 'there');
+  }
+
+  // Celková trasa (přesunuta nahoru před etapy)
+  if (trip.overviewSrc) {
+    const ovSrc = parseSrc(trip.overviewSrc);
+    if (ovSrc) {
+      html += `<div class="elev-header-label" style="margin-bottom:0.5rem;margin-top:2rem;display:block">Celková trasa</div>`;
+      html += `<div class="overview-wrap">
+        <iframe src="${escAttr(ovSrc)}" loading="lazy" allowfullscreen sandbox="allow-scripts allow-same-origin allow-popups"></iframe>
+      </div>`;
+    }
+  }
+
+  // Úseky
+  if ((trip.legs || []).length) {
+    // "Úseky výletu" label odstraněno
+    // Elevation profile
+    html += buildElevationProfileHtml(trip.legs);
+    // Leg content
+    html += `<div class="legs-list">`;
+    trip.legs.forEach((leg, i) => {
+      html += `<div class="leg" id="leg-${i}">
+        <div class="leg-name-row">
+          <div class="leg-name">${escHtml(leg.name)}</div>
+          ${currentUser ? `<button class="leg-edit-btn" onclick="openModalLeg(currentTrip,${i})">Upravit etapu</button>` : ''}
+        </div>`;
+      // Stats badges
+      if (leg.stats) html += `<div class="leg-stats-row">${renderStatsBadges(leg.stats)}</div>`;
+      if (leg.mapSrc) {
+        const src = parseSrc(leg.mapSrc);
+        if (src) {
+          html += `<div class="leg-map-wrap">
+            <iframe src="${escAttr(src)}" loading="lazy" allowfullscreen sandbox="allow-scripts allow-same-origin allow-popups"></iframe>
+          </div>`;
+        }
+      }
+      if (leg.desc) html += `<div class="leg-desc">${renderDesc(leg.desc)}</div>`;
+      const validPhotos = (leg.photos || []).filter(ph => ph.src && ph.src.trim());
+      if (validPhotos.length) {
+        const cid = `carousel-${i}`;
+        const single = validPhotos.length <= 2 ? ' carousel-single' : '';
+        html += `<div class="leg-carousel${single}" id="${cid}">
+          <div class="leg-carousel-track" id="${cid}-track">`;
+        validPhotos.forEach(ph => {
+          const src = ph.src.trim();
+          const imgTag = `<img src="${escAttr(src)}" alt="${escAttr(ph.label || '')}" loading="lazy"
+            onerror="this.closest('.carousel-slide').classList.add('photo-broken')">`;
+          const imgWrapped = ph.link
+            ? `<a href="${escAttr(ph.link)}" target="_blank" rel="noopener" title="Otevřít v mapy.cz">${imgTag}</a>`
+            : imgTag;
+          html += `<div class="carousel-slide">
+            ${imgWrapped}
+            <div class="photo-broken-msg">Obrázek nelze načíst</div>
+            <div class="carousel-caption">${ph.label ? escHtml(ph.label) : '&nbsp;'}</div>
+          </div>`;
+        });
+        html += `</div>
+          <button class="carousel-btn carousel-btn-prev" onclick="carouselNav('${cid}',-1)" id="${cid}-prev">&#8249;</button>
+          <button class="carousel-btn carousel-btn-next" onclick="carouselNav('${cid}',1)" id="${cid}-next">&#8250;</button>
+          <div class="carousel-counter" id="${cid}-counter">1 / ${validPhotos.length}</div>
+        </div>`;
+      }
+      html += `</div>`;
+    });
+    html += `</div>`;
+  }
+
+  // Doprava zpět
+  if ((trip.transportBack || []).length) {
+    html += `<div class="transport-section-label">Doprava zpět</div>`;
+    html += renderTransportCards(trip.transportBack, 'back');
+  }
+
+  el.innerHTML = html;
+  initCarousels();
+
+  // Load IDOS cards after render
+  trip.transportThere && trip.transportThere.forEach((t, i) => {
+    loadIdosInfo(t.url, t.label, `tc-there-${i}`, `tb-there-${i}`, `ta-there-${i}`);
+  });
+  trip.transportBack && trip.transportBack.forEach((t, i) => {
+    loadIdosInfo(t.url, t.label, `tc-back-${i}`, `tb-back-${i}`, `ta-back-${i}`);
+  });
+}
+
+function transportBadgeIcon(name) {
+  const n = (name || '').toLowerCase();
+  if (n.startsWith('bus') || n.startsWith('b ')) return '🚌';
+  if (n.startsWith('ic') || n.startsWith('ec') || n.startsWith('ex') || n.startsWith('rj')) return '🚄';
+  return '🚆';
+}
+
+function renderTransportCards(items, prefix) {
+  return items.map((t, i) => {
+    const cardId = `tc-${prefix}-${i}`;
+    const bodyId = `tb-${prefix}-${i}`;
+    const arrowId = `ta-${prefix}-${i}`;
+    return `<div class="transport-card" id="${escAttr(cardId)}">
+      <div class="transport-card-head" onclick="toggleTransport('${escAttr(bodyId)}','${escAttr(arrowId)}')">
+        <div class="tc-time" id="tctime-${escAttr(cardId)}"></div>
+        <div class="tc-info">
+          <div class="tc-route" id="tcroute-${escAttr(cardId)}">${escHtml(t.label || t.url)}</div>
+          <div class="tc-badges" id="tcbadges-${escAttr(cardId)}">
+            <span class="transport-loading" id="tl-${escAttr(cardId)}">Načítám…</span>
+          </div>
+        </div>
+        <div class="tc-meta" id="tcmeta-${escAttr(cardId)}"></div>
+        <span class="transport-arrow" id="${escAttr(arrowId)}">▾</span>
+      </div>
+      <div class="transport-body" id="${escAttr(bodyId)}"></div>
+    </div>`;
+  }).join('');
+}
+
+/* ── TRANSPORT ACCORDION ── */
+function toggleTransport(bodyId, arrowId) {
+  const body = document.getElementById(bodyId);
+  const arrow = document.getElementById(arrowId);
+  if (!body) return;
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  if (arrow) arrow.classList.toggle('open', !isOpen);
+}
+
+/* ── IDOS PROXY ── */
+function loadIdosInfo(url, fallbackLabel, cardId, bodyId, arrowId) {
+  if (!url) {
+    const lel = document.getElementById('tl-' + cardId);
+    if (lel) lel.textContent = fallbackLabel || '';
+    return;
+  }
+  fetch(`${PROXY}/idos-info?url=${encodeURIComponent(url)}`)
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      const card = document.getElementById(cardId);
+      if (!card) return;
+      const loadEl = document.getElementById('tl-' + cardId);
+      const body = document.getElementById(bodyId);
+      if (data && data.from) {
+        // Time column — čas odjezdu je v segments[0].timeFrom, příjezd v segments[last].timeTo
+        const timeEl = document.getElementById('tctime-' + cardId);
+        if (timeEl) {
+          const segsArr = data.segments || [];
+          const depTime = segsArr.length ? segsArr[0].timeFrom : '';
+          const arrTime = segsArr.length ? segsArr[segsArr.length - 1].timeTo : '';
+          let tHtml = '';
+          if (depTime) tHtml += `<span class="tc-time-dep">${escHtml(depTime)}</span>`;
+          if (data.date) tHtml += `<span class="tc-time-date">${escHtml(data.date)}</span>`;
+          if (arrTime) tHtml += `<span class="tc-time-arr">→ ${escHtml(arrTime)}</span>`;
+          timeEl.innerHTML = tHtml;
+        }
+        // Route
+        const routeEl = document.getElementById('tcroute-' + cardId);
+        if (routeEl) routeEl.textContent = `${data.from} → ${data.to}`;
+        // Badges
+        const badgesEl = document.getElementById('tcbadges-' + cardId);
+        if (badgesEl) {
+          const trains = data.trains || [];
+          badgesEl.innerHTML = trains.length
+            ? trains.map(tr => `<span class="tc-badge">${transportBadgeIcon(tr)} ${escHtml(tr)}</span>`).join('')
+            : '';
+        }
+        if (loadEl) loadEl.remove();
+        // Meta column
+        const metaEl = document.getElementById('tcmeta-' + cardId);
+        if (metaEl) {
+          const xfers = data.transfers !== undefined ? data.transfers + ' přestup' + (data.transfers === 1 ? '' : data.transfers < 5 ? 'y' : 'ů') : '';
+          metaEl.innerHTML = `${data.duration ? `<span class="tc-duration">${escHtml(data.duration)}</span>` : ''}${xfers ? `<span class="tc-transfers">${escHtml(xfers)}</span>` : ''}`;
+        }
+        // Body: iframe detail
+        if (body) {
+          body.innerHTML = `<iframe src="${escAttr(url)}" loading="lazy"></iframe>`;
+        }
+      } else {
+        throw new Error('no data');
+      }
+    })
+    .catch(() => {
+      const loadEl = document.getElementById('tl-' + cardId);
+      if (loadEl) {
+        loadEl.innerHTML = `<a href="${escAttr(url)}" target="_blank" rel="noopener">${escHtml(fallbackLabel || url)}</a>`;
+        loadEl.className = 'transport-fallback';
+      }
+      const body = document.getElementById(bodyId);
+      if (body) body.innerHTML = `<iframe src="${escAttr(url)}" loading="lazy"></iframe>`;
+    });
+}
+
+/* ── MODAL ── */
+function openModal(trip) {
+  editingTrip = trip ? JSON.parse(JSON.stringify(trip)) : {
+    id: Date.now(),
+    name: '', desc: '', date: '', dateFrom: '', dateTo: '',
+    transportThere: [], legs: [], transportBack: [], overviewSrc: ''
+  };
+  // Zpětná kompatibilita: naplnit dateFrom z legacy date stringu
+  if (!editingTrip.dateFrom && editingTrip.date) {
+    editingTrip.dateFrom = parseLegacyDate(editingTrip.date);
+  }
+  document.getElementById('modal-title').textContent = trip ? 'Upravit výlet' : 'Nový výlet';
+  _openLegs.clear();
+  if ((editingTrip.legs || []).length === 1) _openLegs.add(0);
+  renderModalBody();
+  document.getElementById('modal-overlay').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function openModalLeg(trip, legIndex) {
+  openModal(trip);
+  _openLegs.clear();
+  _openLegs.add(legIndex);
+  renderModalBody();
+  // scroll to the leg after render
+  setTimeout(() => {
+    const el = document.querySelector(`#modal-overlay .leg-item:nth-child(${legIndex + 1})`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 50);
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.add('hidden');
+  document.body.style.overflow = '';
+  editingTrip = null;
+}
+
+function overlayClick(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+function renderModalBody() {
+  const t = editingTrip;
+  const svgUpload = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`;
+
+  let html = '';
+
+  /* ── SEKCE 01: ZÁKLAD ── */
+  html += `<div class="m-section">
+    <div class="m-section-head">
+      <span class="m-section-num">01</span>
+      <span class="m-section-title">Základní informace</span>
+    </div>
+
+    <div class="m-field" id="mf-name">
+      <label class="m-label">Název výletu <span class="m-label-req">*</span></label>
+      <input class="form-input" id="m-name" value="${escAttr(t.name)}"
+             placeholder="např. Šumava — Modrava až Kvilda"
+             oninput="mfClearError('mf-name');markFormDirty()">
+      <div class="m-field-error">Název výletu je povinný</div>
+    </div>
+
+    <div class="m-field" id="mf-date">
+      <label class="m-label">Datum <span class="m-label-req">*</span></label>
+      <div class="date-range-row${!t.dateTo ? ' is-single' : ''}" id="date-range-row">
+        <div class="date-wrap">
+          <input class="form-input" type="date" id="m-date-from"
+                 value="${escAttr(t.dateFrom || '')}"
+                 oninput="mfClearError('mf-date');markFormDirty()">
+        </div>
+        <div class="date-wrap" id="date-to-wrap"${!t.dateTo ? ' style="display:none"' : ''}>
+          <input class="form-input" type="date" id="m-date-to"
+                 value="${escAttr(t.dateTo || '')}"
+                 oninput="markFormDirty()">
+        </div>
+      </div>
+      <label class="day-toggle">
+        <input type="checkbox" id="m-single-day" ${!t.dateTo ? 'checked' : ''}
+               onchange="toggleSingleDay(this)">
+        Jednodenní výlet
+      </label>
+      <div class="m-field-error">Vyplň datum konání</div>
+    </div>
+
+    <div class="m-field">
+      <label class="m-label">Popis <span class="m-label-opt">— volitelný</span></label>
+      <div class="rich-editor-wrap">
+        <div class="rich-editor-toolbar">
+          <select onchange="execFormat('m-desc-rich', this.value); this.value='p'" title="Styl textu">
+            <option value="p">Odstavec</option>
+            <option value="h2">Nadpis</option>
+            <option value="h3">Podnadpis</option>
+          </select>
+          <div class="toolbar-sep"></div>
+          <button onmousedown="event.preventDefault();execRich('bold')" title="Tučně"><b>B</b></button>
+          <button onmousedown="event.preventDefault();execRich('italic')" title="Kurzíva"><i>I</i></button>
+          <div class="toolbar-sep"></div>
+          <button onmousedown="event.preventDefault();execRich('insertUnorderedList')" title="Odrážky">•—</button>
+        </div>
+        <div class="rich-editor" contenteditable="true" id="m-desc-rich"
+             oninput="editingTrip.desc=sanitizeHtml(this.innerHTML);markFormDirty()">${renderDesc(t.desc || '')}</div>
+      </div>
+    </div>
+  </div>`;
+
+  /* ── SEKCE 02: TRASA ── */
+  html += `<div class="m-section">
+    <div class="m-section-head">
+      <span class="m-section-num">02</span>
+      <span class="m-section-title">Trasa</span>
+    </div>
+
+    <div class="m-field">
+      <label class="m-label">Celková mapa výletu <span class="m-label-opt">— volitelná</span></label>
+      <div class="overview-field-wrap">
+        <input class="form-input" id="m-overview" type="text"
+               value="${escAttr(t.overviewSrc || '')}"
+               placeholder="URL nebo iframe kód z mapy.cz…"
+               oninput="editingTrip.overviewSrc=this.value;markFormDirty()">
+        <button class="overview-help-btn" title="Sdílet → Vložit na web (mapy.cz)" tabindex="-1">ⓘ Nápověda</button>
+      </div>
+    </div>
+
+    <div class="m-field">
+      <label class="m-label">Etapy</label>
+      <label class="import-zip" onclick="">
+        <div class="import-zip-icon">${svgUpload}</div>
+        <div class="import-zip-body">
+          <div class="import-zip-title">Importovat z mapy.cz</div>
+          <div class="import-zip-sub">Nahraj ZIP s GPX trasami — vzdálenost, převýšení a profil se spočítají automaticky</div>
+        </div>
+        <div class="import-zip-arrow">→</div>
+        <input type="file" accept=".zip,application/zip" style="display:none" onchange="importTripFromZip(this)">
+      </label>
+      <span id="zip-import-status"></span>
+
+      <div class="or-divider"><span>nebo přidat ručně</span></div>
+
+      <div class="leg-list" id="m-legs"></div>
+      <button class="btn-add" onclick="addLeg()">+ Přidat etapu</button>
+    </div>
+  </div>`;
+
+  /* ── SEKCE 03: DOPRAVA ── */
+  html += `<div class="m-section">
+    <div class="m-section-head">
+      <span class="m-section-num">03</span>
+      <span class="m-section-title">Doprava</span>
+      <span class="m-section-hint">URL z idos.cz — odjezd a přestupy se načtou automaticky</span>
+    </div>
+    <div class="transport-grid">
+      <div>
+        <div class="transport-col-title">Tam</div>
+        <div class="transport-rows" id="m-tthere"></div>
+        <button class="btn-add" onclick="addTransportRow('there')">+ Přidat spoj</button>
+      </div>
+      <div>
+        <div class="transport-col-title col-back">Zpět</div>
+        <div class="transport-rows" id="m-tback"></div>
+        <button class="btn-add" onclick="addTransportRow('back')">+ Přidat spoj</button>
+      </div>
+    </div>
+  </div>`;
+
+  document.getElementById('modal-body').innerHTML = html;
+  renderTransportRows('there');
+  renderTransportRows('back');
+  renderLegs();
+  setFooterStatus('dirty');
+}
+
+/* ── JEDNODENNÍ TOGGLE ── */
+function toggleSingleDay(cb) {
+  const row = document.getElementById('date-range-row');
+  const toWrap = document.getElementById('date-to-wrap');
+  const toInput = document.getElementById('m-date-to');
+  if (cb.checked) {
+    row.classList.add('is-single');
+    toWrap.style.display = 'none';
+    if (toInput) toInput.value = '';
+    if (editingTrip) editingTrip.dateTo = '';
+  } else {
+    row.classList.remove('is-single');
+    toWrap.style.display = '';
+  }
+  markFormDirty();
+}
+
+/* ── EXECFORMAT (per-editor) ── */
+function execFormat(editorId, val) {
+  const el = document.getElementById(editorId);
+  if (!el) return;
+  el.focus();
+  document.execCommand('formatBlock', false, val);
+}
+
+/* ── FOOTER STATUS ── */
+function setFooterStatus(state, msg) {
+  const el = document.getElementById('footer-status');
+  const txt = document.getElementById('footer-status-text');
+  if (!el || !txt) return;
+  el.classList.remove('is-dirty', 'is-saving', 'is-saved', 'is-error');
+  if (state === 'dirty') { el.classList.add('is-dirty'); txt.textContent = msg || 'Neuloženo'; }
+  else if (state === 'saving') { el.classList.add('is-saving'); txt.textContent = 'Ukládám…'; }
+  else if (state === 'saved') { el.classList.add('is-saved'); txt.textContent = '✓ Výlet uložen'; }
+  else if (state === 'error') { el.classList.add('is-error'); txt.textContent = msg || 'Doplň povinná pole'; }
+}
+
+let _dirtyTimer = null;
+function markFormDirty() {
+  setFooterStatus('dirty');
+}
+
+/* ── FIELD VALIDATION ── */
+function mfMarkError(fieldId) {
+  const el = document.getElementById(fieldId);
+  if (el) el.classList.add('has-error');
+}
+function mfClearError(fieldId) {
+  const el = document.getElementById(fieldId);
+  if (el) el.classList.remove('has-error');
+}
+
+function renderTransportRows(dir) {
+  const key = dir === 'there' ? 'transportThere' : 'transportBack';
+  const container = document.getElementById(dir === 'there' ? 'm-tthere' : 'm-tback');
+  if (!container) return;
+  const items = editingTrip[key] || [];
+  container.innerHTML = items.map((item, i) =>
+    `<div class="transport-row" id="trow-${dir}-${i}">
+      <div class="transport-row-inner">
+        <input class="form-input" placeholder="Popis spoje" value="${escAttr(item.label)}"
+          oninput="editingTrip['${key}'][${i}].label=this.value;markFormDirty()">
+        <button class="remove-btn" onclick="removeTransportRow('${dir}',${i})">✕</button>
+      </div>
+      <input class="form-input" placeholder="URL z idos.cz" value="${escAttr(item.url)}"
+        oninput="editingTrip['${key}'][${i}].url=this.value;markFormDirty()">
+    </div>`
+  ).join('');
+}
+
+function addTransportRow(dir) {
+  syncModalBasic();
+  const key = dir === 'there' ? 'transportThere' : 'transportBack';
+  editingTrip[key].push({ label: '', url: '' });
+  renderTransportRows(dir);
+}
+
+function removeTransportRow(dir, i) {
+  const key = dir === 'there' ? 'transportThere' : 'transportBack';
+  editingTrip[key].splice(i, 1);
+  renderTransportRows(dir);
+}
+
+/* ── LEGS EDITOR ── */
+const _openLegs = new Set();
+
+function toggleLegEditor(li) {
+  const el = document.getElementById(`leg-card-${li}`);
+  if (!el) return;
+  if (_openLegs.has(li)) { _openLegs.delete(li); el.classList.remove('open'); }
+  else { _openLegs.add(li); el.classList.add('open'); }
+}
+
+function renderLegs() {
+  const container = document.getElementById('m-legs');
+  if (!container) return;
+  const legs = editingTrip.legs || [];
+  const svgUpload = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`;
+
+  container.innerHTML = legs.map((leg, li) => {
+    const isOpen = _openLegs.has(li);
+    const stats = leg.stats;
+    const kmStr = stats?.distanceM ? (stats.distanceM / 1000).toFixed(1) + ' km' : '';
+    const upStr = stats?.elevationUp ? '▲ ' + stats.elevationUp + ' m' : '';
+    const nameDisplay = leg.name || 'Bez názvu';
+    const nameClass = leg.name ? '' : ' empty';
+
+    return `<div class="leg-card${isOpen ? ' open' : ''}" id="leg-card-${li}">
+      <div class="leg-card-head" onclick="toggleLegEditor(${li})">
+        <span class="leg-card-num">${String(li + 1).padStart(2, '0')}</span>
+        <span class="leg-card-name${nameClass}">${escHtml(nameDisplay)}</span>
+        <div class="leg-card-stats">
+          ${kmStr ? `<span class="leg-card-stat">${escHtml(kmStr)}</span>` : ''}
+          ${upStr ? `<span class="leg-card-stat">${escHtml(upStr)}</span>` : ''}
+        </div>
+        <span class="leg-card-toggle">▾</span>
+        <button class="leg-remove" title="Odebrat etapu" onclick="event.stopPropagation();removeLeg(${li})">✕</button>
+      </div>
+      <div class="leg-card-body">
+
+        <div class="leg-field">
+          <div class="leg-sub-label">Název etapy</div>
+          <input class="form-input" placeholder="např. Modrava → Antýgl"
+            value="${escAttr(leg.name)}"
+            oninput="editingTrip.legs[${li}].name=this.value;refreshLegHead(${li});markFormDirty()">
+        </div>
+
+        <div class="leg-field">
+          <div class="leg-sub-label">GPX trasa</div>
+          <div class="gpx-row">
+            <label class="btn-upload" style="cursor:pointer">
+              ${svgUpload}
+              ${leg.gpxName ? `✓ ${escHtml(leg.gpxName)}` : 'Nahrát GPX'}
+              <input type="file" accept=".gpx,application/gpx+xml" style="display:none" onchange="uploadGpx(this,${li})">
+            </label>
+            <span class="upload-status" id="gpx-status-${li}"></span>
+          </div>
+          <div class="stats-pills" id="stats-preview-${li}">${renderStatsPills(leg.stats)}</div>
+        </div>
+
+        <div class="leg-field">
+          <div class="leg-sub-label">Mapa etapy</div>
+          <input class="form-input" type="text" placeholder="URL nebo iframe kód z mapy.cz…"
+            value="${escAttr(leg.mapSrc || '')}"
+            oninput="editingTrip.legs[${li}].mapSrc=this.value;markFormDirty()">
+        </div>
+
+        <div class="leg-field">
+          <div class="leg-sub-label">Popis etapy</div>
+          <div class="rich-editor-wrap">
+            <div class="rich-editor-toolbar">
+              <select onchange="execFormat('leg-desc-rich-${li}', this.value)" title="Styl textu">
+                <option value="p">Odstavec</option>
+                <option value="h2">Nadpis</option>
+                <option value="h3">Podnadpis</option>
+              </select>
+              <div class="toolbar-sep"></div>
+              <button onmousedown="event.preventDefault();execRich('bold')" title="Tučně"><b>B</b></button>
+              <button onmousedown="event.preventDefault();execRich('italic')" title="Kurzíva"><i>I</i></button>
+              <div class="toolbar-sep"></div>
+              <button onmousedown="event.preventDefault();execRich('insertUnorderedList')" title="Odrážky">•—</button>
+            </div>
+            <div class="rich-editor" contenteditable="true" id="leg-desc-rich-${li}"
+              oninput="editingTrip.legs[${li}].desc=sanitizeHtml(this.innerHTML);markFormDirty()">${renderDesc(leg.desc || '')}</div>
+          </div>
+        </div>
+
+        <div class="leg-field">
+          <div class="leg-sub-label">
+            Fotky <span class="leg-sub-opt">— nahrát nebo vložit URL</span>
+          </div>
+          <div class="photos-grid" id="photos-grid-${li}"></div>
+          <div id="photo-add-form-${li}"></div>
+        </div>
+
+      </div>
+    </div>`;
+  }).join('');
+
+  // Render photos grids
+  legs.forEach((_, li) => renderPhotosGrid(li));
+}
+
+/* Aktualizuje hlavičku leg karty bez re-renderu celého editoru */
+function refreshLegHead(li) {
+  const nameEl = document.querySelector(`#leg-card-${li} .leg-card-name`);
+  const leg = editingTrip.legs[li];
+  if (!nameEl || !leg) return;
+  nameEl.textContent = leg.name || 'Bez názvu';
+  nameEl.classList.toggle('empty', !leg.name);
+}
+
+/* ── PHOTOS GRID ── */
+function renderPhotosGrid(li) {
+  const grid = document.getElementById(`photos-grid-${li}`);
+  if (!grid) return;
+  const photos = editingTrip.legs[li].photos || [];
+  const svgUpload = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`;
+
+  grid.innerHTML = photos.map((ph, pi) => {
+    if (!ph.src) return ''; // skrýt prázdné sloty
+    return `<div class="photo-tile">
+      <img src="${escAttr(ph.src)}" loading="lazy" alt="${escAttr(ph.label || '')}"
+           onerror="this.style.opacity='0.3'">
+      ${ph.label ? `<div class="photo-tile-caption">${escHtml(ph.label)}</div>` : ''}
+      <button class="photo-tile-remove" onclick="removePhoto(${li},${pi})" title="Odebrat">✕</button>
+    </div>`;
+  }).filter(Boolean).join('') +
+  `<div class="photo-add-tile" onclick="openPhotoAddForm(${li})">
+    <div class="photo-add-tile-icon">＋</div>
+    <div>Přidat fotku</div>
+  </div>`;
+}
+
+function openPhotoAddForm(li) {
+  const container = document.getElementById(`photo-add-form-${li}`);
+  if (!container) return;
+  if (container.innerHTML) { container.innerHTML = ''; return; } // toggle
+  editingTrip.legs[li].photos = editingTrip.legs[li].photos || [];
+  const pi = editingTrip.legs[li].photos.push({ src: '', label: '', link: '' }) - 1;
+  const svgUpload = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`;
+  container.innerHTML = `<div class="photo-add-form">
+    <div class="upload-row">
+      <label class="btn-upload" style="cursor:pointer">
+        ${svgUpload} Nahrát
+        <input type="file" accept="image/*" style="display:none" onchange="uploadPhotoTile(this,${li},${pi})">
+      </label>
+      <input class="form-input" id="phsrc-${li}-${pi}"
+             placeholder="nebo vložte URL fotky…"
+             oninput="editingTrip.legs[${li}].photos[${pi}].src=this.value">
+    </div>
+    <span class="upload-status" id="phstatus-${li}-${pi}"></span>
+    <input class="form-input" id="phlabel-${li}-${pi}"
+           placeholder="Popisek (volitelný)"
+           oninput="editingTrip.legs[${li}].photos[${pi}].label=this.value">
+    <input class="form-input" id="phlink-${li}-${pi}"
+           placeholder="Odkaz na mapy.cz (volitelný)"
+           oninput="editingTrip.legs[${li}].photos[${pi}].link=this.value">
+    <div class="photo-add-actions">
+      <button class="btn btn-primary btn-sm" onclick="confirmPhotoAdd(${li},${pi})">Přidat</button>
+      <button class="btn btn-ghost btn-sm" onclick="cancelPhotoAdd(${li},${pi})">Zrušit</button>
+    </div>
+  </div>`;
+}
+
+async function uploadPhotoTile(input, li, pi) {
+  const file = input.files[0];
+  if (!file) return;
+  const statusEl = document.getElementById(`phstatus-${li}-${pi}`);
+  const srcEl = document.getElementById(`phsrc-${li}-${pi}`);
+  if (statusEl) statusEl.textContent = 'Nahrávám…';
+  try {
+    const fd = new FormData();
+    fd.append('file', file, file.name);
+    const res = await fetch('/upload', { method: 'POST', body: fd });
+    if (!res.ok) throw new Error('Server error');
+    const { url } = await res.json();
+    editingTrip.legs[li].photos[pi].src = url;
+    if (srcEl) srcEl.value = url;
+    if (statusEl) { statusEl.textContent = 'Nahráno.'; setTimeout(() => { statusEl.textContent = ''; }, 2000); }
+  } catch {
+    if (statusEl) statusEl.textContent = 'Chyba při nahrávání.';
+  }
+}
+
+function confirmPhotoAdd(li, pi) {
+  const container = document.getElementById(`photo-add-form-${li}`);
+  if (container) container.innerHTML = '';
+  renderPhotosGrid(li);
+  markFormDirty();
+}
+
+function cancelPhotoAdd(li, pi) {
+  editingTrip.legs[li].photos.splice(pi, 1);
+  const container = document.getElementById(`photo-add-form-${li}`);
+  if (container) container.innerHTML = '';
+}
+
+/* Zachováno pro zpětnou kompatibilitu s uploadPhoto (používáno v editaci etapy) */
+function renderPhotoRow(li, pi, ph) { return ''; } // nahrazeno grid tiles
+
+async function uploadPhoto(input, li, pi) {
+  const file = input.files[0];
+  if (!file) return;
+  const statusEl = document.getElementById(`phstatus-${li}-${pi}`);
+  const srcEl = document.getElementById(`phsrc-${li}-${pi}`);
+  statusEl.textContent = 'Nahrávám…';
+  try {
+    const fd = new FormData();
+    fd.append('file', file, file.name);
+    const res = await fetch('/upload', { method: 'POST', body: fd });
+    if (!res.ok) throw new Error('Server error');
+    const { url } = await res.json();
+    editingTrip.legs[li].photos[pi].src = url;
+    srcEl.value = url;
+    statusEl.textContent = 'Nahráno.';
+    setTimeout(() => { statusEl.textContent = ''; }, 2000);
+  } catch {
+    statusEl.textContent = 'Chyba při nahrávání.';
+  }
+}
+
+function addPhoto(li) {
+  syncModalBasic();
+  editingTrip.legs[li].photos = editingTrip.legs[li].photos || [];
+  editingTrip.legs[li].photos.push({ src: '', label: '' });
+  const pi = editingTrip.legs[li].photos.length - 1;
+  document.getElementById(`photos-list-${li}`)
+    .insertAdjacentHTML('beforeend', renderPhotoRow(li, pi, editingTrip.legs[li].photos[pi]));
+}
+
+function removePhoto(li, pi) {
+  editingTrip.legs[li].photos.splice(pi, 1);
+  renderPhotosInLeg(li);
+}
+
+function renderPhotosInLeg(li) {
+  const container = document.getElementById(`photos-list-${li}`);
+  if (!container) return;
+  container.innerHTML = (editingTrip.legs[li].photos || []).map((ph, pi) => renderPhotoRow(li, pi, ph)).join('');
+}
+
+/* ── ROUTE STATS ── */
+function renderStatsBadges(stats) {
+  if (!stats) return '';
+  const km = stats.distanceM ? (stats.distanceM / 1000).toFixed(1) + ' km' : '';
+  const h = stats.durationS ? formatDuration(stats.durationS) : '';
+  const up = stats.elevationUp ? '↑ ' + stats.elevationUp + ' m' : '';
+  const down = stats.elevationDown ? '↓ ' + stats.elevationDown + ' m' : '';
+  return [km, h, up, down].filter(Boolean)
+    .map(v => `<span class="stat-badge">${escHtml(v)}</span>`).join('');
+}
+
+function renderStatsPills(stats) {
+  if (!stats) return '';
+  const km = stats.distanceM ? (stats.distanceM / 1000).toFixed(1) : null;
+  const up = stats.elevationUp || null;
+  const down = stats.elevationDown || null;
+  let html = '';
+  if (km) html += `<span class="stat-pill">↗ <strong>${km} km</strong></span>`;
+  if (up) html += `<span class="stat-pill">▲ <strong>${up} m</strong></span>`;
+  if (down) html += `<span class="stat-pill">▼ <strong>${down} m</strong></span>`;
+  return html;
+}
+
+function formatDuration(s) {
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  return h ? `${h} h ${m} min` : `${m} min`;
+}
+
+function buildElevationProfileHtml(legs) {
+  let cumDist = 0;
+  const segments = legs.map((leg, i) => {
+    const pts = (leg.stats?.profile || []).filter(p => p.e !== null);
+    const legDist = leg.stats?.distanceM || (pts.length ? pts[pts.length - 1].d : 0);
+    const seg = { i, name: leg.name, distM: legDist, startD: cumDist, pts };
+    cumDist += legDist;
+    return seg;
+  });
+  const totalDist = cumDist;
+  const allPts = segments.flatMap(s => s.pts.map(p => ({ d: s.startD + p.d, e: p.e })));
+  if (allPts.length < 4) return '';
+
+  // W:H = 1000:230, profile top area = 130px, label area = 100px
+  const W = 1000, H = 230;
+  const P = { t: 10, b: 100, l: 2, r: 2 };
+  const pw = W - P.l - P.r, ph = H - P.t - P.b;
+  const minE = Math.min(...allPts.map(p => p.e));
+  const maxE = Math.max(...allPts.map(p => p.e));
+  const eR = (maxE - minE) || 1;
+
+  const xf = d => P.l + (d / totalDist) * pw;
+  const yf = e => P.t + ph - ((e - minE) / eR) * ph;
+  const baseY = P.t + ph; // bottom of terrain area
+
+  let linePath = `M${xf(allPts[0].d).toFixed(1)},${yf(allPts[0].e).toFixed(1)}`;
+  for (let i = 1; i < allPts.length; i++) linePath += ` L${xf(allPts[i].d).toFixed(1)},${yf(allPts[i].e).toFixed(1)}`;
+  // Area extends to full H (covers label area too)
+  const areaPath = `${linePath} L${xf(allPts[allPts.length-1].d).toFixed(1)},${H} L${xf(allPts[0].d).toFixed(1)},${H}Z`;
+
+  // Gradients + clip paths
+  let defs = `
+    <linearGradient id="eg-gray" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#aaa" stop-opacity="0.4"/>
+      <stop offset="60%" stop-color="#aaa" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#aaa" stop-opacity="0.04"/>
+    </linearGradient>
+    <linearGradient id="eg-green" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1EAE00" stop-opacity="0.45"/>
+      <stop offset="60%" stop-color="#1EAE00" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#1EAE00" stop-opacity="0.04"/>
+    </linearGradient>`;
+  segments.forEach(seg => {
+    const x1 = xf(seg.startD).toFixed(1);
+    const w = Math.max(1, xf(seg.startD + seg.distM) - xf(seg.startD)).toFixed(1);
+    defs += `<clipPath id="eclip-${seg.i}"><rect x="${x1}" y="0" width="${w}" height="${H}"/></clipPath>`;
+  });
+
+  // Green hover overlays
+  const overlays = segments.map(seg => `
+    <g id="eoverlay-${seg.i}" style="opacity:0;transition:opacity 0.15s;pointer-events:none">
+      <path d="${areaPath}" fill="url(#eg-green)" clip-path="url(#eclip-${seg.i})"/>
+      <path d="${linePath}" fill="none" stroke="#1EAE00" stroke-width="2.5" clip-path="url(#eclip-${seg.i})"/>
+    </g>`).join('');
+
+  // Font size: 16 SVG units ≈ 12px (at typical display scale ~0.75)
+  const FS = 16;
+  let dividers = '', labels = '', zones = '';
+  segments.forEach(seg => {
+    const x1 = xf(seg.startD), x2 = xf(seg.startD + seg.distM);
+    const lx = x1 + 8;
+    const kmStr = seg.distM ? `${(seg.distM / 1000).toFixed(1)} km` : '';
+    const cumKm = `${((seg.startD + seg.distM) / 1000).toFixed(1)} km`;
+    const lastPt = seg.pts[seg.pts.length - 1];
+    const elevStr = lastPt ? ` | ${Math.round(lastPt.e)} m` : '';
+
+    if (seg.i > 0) {
+      const prevSeg = segments[seg.i - 1];
+      const boundaryPt = prevSeg.pts[prevSeg.pts.length - 1] || seg.pts[0];
+      const clipY = boundaryPt ? yf(boundaryPt.e) : P.t;
+      dividers += `<line x1="${x1.toFixed(1)}" y1="${clipY.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${H}" stroke="#d0d0d0" stroke-width="1"/>`;
+    }
+
+    // Stage name — 12px bold
+    labels += `<text x="${lx.toFixed(1)}" y="${baseY + FS + 14}" font-size="${FS}" font-weight="700" fill="#818181" class="elev-leg-name">${escHtml(seg.name)}</text>`;
+    // Stage km — 12px medium
+    if (kmStr) labels += `<text x="${lx.toFixed(1)}" y="${baseY + FS * 2 + 18}" font-size="${FS}" font-weight="500" fill="#818181" class="elev-leg-km">${kmStr}</text>`;
+    // Cumulative km + elevation — ~8px regular, two lines, right-aligned (closer to upper texts)
+    labels += `<text x="${(x2-6).toFixed(1)}" y="204" font-size="11" font-weight="400" fill="#818181" text-anchor="end" class="elev-leg-km">${cumKm}</text>`;
+    if (lastPt) labels += `<text x="${(x2-6).toFixed(1)}" y="217" font-size="11" font-weight="400" fill="#818181" text-anchor="end" class="elev-leg-km">${Math.round(lastPt.e)} m</text>`;
+
+    zones += `<rect x="${x1.toFixed(1)}" y="0" width="${Math.max(1,x2-x1).toFixed(1)}" height="${H}" fill="transparent" class="elev-zone"
+      onmouseenter="hoverElev(${seg.i})" onmouseleave="unhoverElev(${seg.i})"
+      onclick="document.getElementById('leg-${seg.i}').scrollIntoView({behavior:'smooth',block:'start'})"/>`;
+  });
+
+  const totalKm = (totalDist / 1000).toFixed(1);
+  const totalUp = legs.reduce((s, l) => s + (l.stats?.elevationUp || 0), 0);
+  const totalDown = legs.reduce((s, l) => s + (l.stats?.elevationDown || 0), 0);
+
+  const svgDistance = `<svg width="38" height="16" viewBox="0 0 21 9" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="4.36694" y="1.94696" width="11.7543" height="4.83997" fill="#D9D9D9"/><path d="M20.4882 4.36695L16.1212 0V8.73391L20.4882 4.36695Z" fill="#D9D9D9"/><path d="M-9.88845e-06 4.36695L4.36694 0V8.73391L-9.88845e-06 4.36695Z" fill="#D9D9D9"/></svg>`;
+  const svgDecrease = `<svg width="20" height="20" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg"><rect y="7.27209" width="8.33734" height="4.83997" transform="rotate(-45 0 7.27209)" fill="#D9D9D9"/><path d="M10.6945 -1.34976e-07L4.51868 0L10.6945 6.1758L10.6945 -1.34976e-07Z" fill="#D9D9D9"/></svg>`;
+  const svgIncrease = `<svg width="20" height="20" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3.42236" width="8.33734" height="4.83997" transform="rotate(45 3.42236 0)" fill="#D9D9D9"/><path d="M10.6945 10.6945L10.6945 4.51868L4.51865 10.6945L10.6945 10.6945Z" fill="#D9D9D9"/></svg>`;
+
+  const header = `<div class="elev-header">
+    <span class="elev-header-label">Etapy</span>
+    <div class="elev-header-stats">
+      <span>${svgDistance} ${totalKm} km</span>
+      ${totalDown ? `<span>${svgDecrease} ${Math.round(totalDown)} m</span>` : ''}
+      ${totalUp ? `<span>${svgIncrease} ${Math.round(totalUp)} m</span>` : ''}
+    </div>
+  </div>`;
+
+  const mobileNav = segments.map(seg => {
+    const kmStr = seg.distM ? `${(seg.distM / 1000).toFixed(1)} km` : '';
+    return `<button class="elev-mobile-btn" onclick="document.getElementById('leg-${seg.i}').scrollIntoView({behavior:'smooth',block:'start'})">${escHtml(seg.name)}${kmStr ? ` <span class="elev-mobile-km">· ${kmStr}</span>` : ''}</button>`;
+  }).join('');
+
+  return `<div class="elev-wrap">${header}
+    <svg viewBox="0 0 ${W} ${H}" class="elev-svg">
+      <defs>${defs}</defs>
+      <path d="${areaPath}" fill="url(#eg-gray)"/>
+      <path d="${linePath}" fill="none" stroke="#b0b0b0" stroke-width="1.5"/>
+      ${overlays}${dividers}${labels}${zones}
+    </svg>
+    <div class="elev-mobile-nav">${mobileNav}</div>
+  </div>`;
+}
+
+function hoverElev(i) {
+  const el = document.getElementById(`eoverlay-${i}`);
+  if (el) el.style.opacity = '1';
+}
+function unhoverElev(i) {
+  const el = document.getElementById(`eoverlay-${i}`);
+  if (el) el.style.opacity = '0';
+}
+
+async function importTripFromZip(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const statusEl = document.getElementById('zip-import-status');
+  statusEl.textContent = 'Zpracovávám…';
+  try {
+    const fd = new FormData();
+    fd.append('file', file, file.name);
+    const res = await fetch('/api/import-trip', { method: 'POST', body: fd });
+    if (!res.ok) throw new Error(await res.text());
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    if (!data.legs?.length) throw new Error('Žádné GPX soubory nenalezeny');
+
+    // Build leg objects from imported data
+    syncModalBasic();
+    editingTrip.legs = data.legs.map(l => ({
+      name: l.name || l.gpxName.replace(/\.gpx$/i, ''),
+      mapSrc: '', desc: '', photos: [],
+      gpxName: l.gpxName,
+      stats: { distanceM: l.distanceM, durationS: 0, elevationUp: l.elevationUp, elevationDown: l.elevationDown, profile: l.profile }
+    }));
+    // Open first leg by default
+    _openLegs.clear();
+    _openLegs.add(0);
+    renderLegs();
+    statusEl.textContent = `✓ Importováno ${data.legs.length} etap`;
+    setTimeout(() => { statusEl.textContent = ''; }, 4000);
+  } catch (e) {
+    statusEl.textContent = `Chyba: ${e.message}`;
+  }
+}
+
+async function uploadGpx(input, li) {
+  const file = input.files[0];
+  if (!file) return;
+  const statusEl = document.getElementById(`gpx-status-${li}`);
+  const preview = document.getElementById(`stats-preview-${li}`);
+  statusEl.textContent = 'Zpracovávám…';
+  preview.innerHTML = '';
+  try {
+    const fd = new FormData();
+    fd.append('file', file, file.name);
+    const res = await fetch('/api/parse-gpx', { method: 'POST', body: fd });
+    if (!res.ok) throw new Error(await res.text());
+    const stats = await res.json();
+    if (stats.error) throw new Error(stats.error);
+    editingTrip.legs[li].stats = stats;
+    editingTrip.legs[li].gpxName = file.name;
+    preview.innerHTML = renderStatsBadges(stats);
+    // Update label text
+    const label = input.closest('label');
+    if (label) label.childNodes[0].textContent = `✓ ${file.name} `;
+    statusEl.textContent = '';
+  } catch (e) {
+    statusEl.textContent = `Chyba: ${e.message}`;
+  }
+}
+
+function addLeg() {
+  syncModalBasic();
+  editingTrip.legs.push({ name: '', mapSrc: '', desc: '', photos: [] });
+  const newIndex = editingTrip.legs.length - 1;
+  _openLegs.add(newIndex);
+  renderLegs();
+  setTimeout(() => document.getElementById(`leg-editor-${newIndex}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+}
+
+function removeLeg(li) {
+  editingTrip.legs.splice(li, 1);
+  renderLegs();
+}
+
+/* ── SYNC BASIC FIELDS ── */
+function syncModalBasic() {
+  const name = document.getElementById('m-name');
+  const descRich = document.getElementById('m-desc-rich');
+  const dateFrom = document.getElementById('m-date-from');
+  const dateTo = document.getElementById('m-date-to');
+  const overview = document.getElementById('m-overview');
+
+  if (name) editingTrip.name = name.value;
+  if (descRich) editingTrip.desc = sanitizeHtml(descRich.innerHTML);
+  if (dateFrom) editingTrip.dateFrom = dateFrom.value;
+  if (dateTo) editingTrip.dateTo = dateTo.value && dateTo.closest('[style*="display:none"]') === null ? dateTo.value : '';
+  if (overview) editingTrip.overviewSrc = overview.value;
+
+  // Sestavit human-readable date string pro zobrazení v detailu
+  if (editingTrip.dateFrom) {
+    const fmt = iso => {
+      const [y, m, d] = iso.split('-');
+      return `${parseInt(d, 10)}. ${parseInt(m, 10)}. ${y}`;
+    };
+    editingTrip.date = editingTrip.dateTo
+      ? `${fmt(editingTrip.dateFrom)} – ${fmt(editingTrip.dateTo)}`
+      : fmt(editingTrip.dateFrom);
+  }
+}
+
+/* Při otevírání starého výletu naplnit dateFrom z date stringu */
+function parseLegacyDate(dateStr) {
+  if (!dateStr) return '';
+  // Zkusit ISO formát YYYY-MM-DD
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr;
+  return ''; // freetext → nechat prázdné, uživatel vyplní
+}
+
+/* ── SAVE ── */
+async function saveTrip() {
+  syncModalBasic();
+  let firstError = null;
+
+  if (!editingTrip.name.trim()) {
+    mfMarkError('mf-name');
+    if (!firstError) firstError = document.getElementById('m-name');
+  } else {
+    mfClearError('mf-name');
+  }
+  if (!editingTrip.dateFrom) {
+    mfMarkError('mf-date');
+    if (!firstError) firstError = document.getElementById('m-date-from');
+  } else {
+    mfClearError('mf-date');
+  }
+
+  if (firstError) {
+    firstError.focus();
+    firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setFooterStatus('error', 'Doplň povinná pole');
+    setTimeout(() => setFooterStatus('dirty'), 2500);
+    return;
+  }
+
+  setFooterStatus('saving');
+  const idx = trips.findIndex(t => t.id === editingTrip.id);
+  if (idx >= 0) {
+    trips[idx] = editingTrip;
+  } else {
+    trips.push(editingTrip);
+  }
+  setFooterStatus('saved');
+  await saveData();
+  const wasEditing = currentTrip && currentTrip.id === editingTrip.id;
+  const savedTrip = editingTrip;
+  closeModal();
+  if (wasEditing) {
+    currentTrip = savedTrip;
+    showDetail(currentTrip);
+  } else {
+    showList();
+  }
+}
+
+/* ── DELETE ── */
+function confirmDelete(id) {
+  pendingDeleteId = id;
+  document.getElementById('confirm-overlay').classList.remove('hidden');
+}
+function closeConfirm() {
+  pendingDeleteId = null;
+  document.getElementById('confirm-overlay').classList.add('hidden');
+}
+async function doDelete() {
+  trips = trips.filter(t => t.id !== pendingDeleteId);
+  await saveData();
+  closeConfirm();
+  showList();
+}
+
+/* ── CAROUSEL ── */
+const _carousels = {};
+const CAROUSEL_PER_PAGE = 2;
+function carouselNav(id, dir) {
+  const c = _carousels[id];
+  if (!c) return;
+  c.cur = Math.max(0, Math.min(c.cur + dir, c.total - CAROUSEL_PER_PAGE));
+  _updateCarousel(id);
+}
+function _updateCarousel(id) {
+  const c = _carousels[id];
+  document.getElementById(id + '-track').style.transform = `translateX(-${c.cur * 50}%)`;
+  const from = c.cur + 1, to = Math.min(c.cur + CAROUSEL_PER_PAGE, c.total);
+  document.getElementById(id + '-counter').textContent = `${from}–${to} / ${c.total}`;
+  document.getElementById(id + '-prev').disabled = c.cur === 0;
+  document.getElementById(id + '-next').disabled = c.cur >= c.total - CAROUSEL_PER_PAGE;
+}
+function initCarousels() {
+  document.querySelectorAll('.leg-carousel').forEach(el => {
+    const id = el.id;
+    const total = el.querySelectorAll('.carousel-slide').length;
+    _carousels[id] = { cur: 0, total };
+    if (total > CAROUSEL_PER_PAGE) _updateCarousel(id);
+
+    // Touch swipe support
+    let tx = 0;
+    el.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+    el.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - tx;
+      if (Math.abs(dx) > 40) carouselNav(id, dx < 0 ? 1 : -1);
+    }, { passive: true });
+  });
+}
+
+/* ── AUTH ── */
+function setAuthUI(user) {
+  currentUser = user;
+  const loggedIn = !!user;
+  document.getElementById('header-user').style.display = loggedIn ? '' : 'none';
+  document.getElementById('header-user').textContent = loggedIn ? user.username : '';
+  document.getElementById('btn-logout').style.display = loggedIn ? '' : 'none';
+  document.getElementById('btn-new').style.display = loggedIn ? '' : 'none';
+  document.querySelectorAll('.auth-only').forEach(el => el.style.display = loggedIn ? '' : 'none');
+}
+
+function showAuth() {
+  document.getElementById('view-auth').style.display = '';
+  document.getElementById('view-list').style.display = 'none';
+  document.getElementById('view-detail').style.display = 'none';
+  setAuthUI(null);
+}
+
+function switchAuthTab(tab) {
+  document.getElementById('auth-form-login').style.display = tab === 'login' ? '' : 'none';
+  document.getElementById('auth-form-register').style.display = tab === 'register' ? '' : 'none';
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+  document.getElementById('auth-error').style.display = 'none';
+}
+
+function showAuthError(msg) {
+  const el = document.getElementById('auth-error');
+  el.textContent = msg; el.style.display = '';
+}
+
+async function doLogin() {
+  const username = document.getElementById('login-username').value.trim();
+  const password = document.getElementById('login-password').value;
+  if (!username || !password) { showAuthError('Vyplň uživatelské jméno a heslo.'); return; }
+  try {
+    const r = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
+    const data = await r.json();
+    if (!r.ok) { showAuthError(data.error || 'Přihlášení selhalo.'); return; }
+    setAuthUI(data);
+    await loadData();
+    showList();
+  } catch { showAuthError('Chyba připojení k serveru.'); }
+}
+
+async function doRegister() {
+  const username = document.getElementById('reg-username').value.trim();
+  const password = document.getElementById('reg-password').value;
+  if (!username || !password) { showAuthError('Vyplň uživatelské jméno a heslo.'); return; }
+  try {
+    const r = await fetch('/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
+    const data = await r.json();
+    if (!r.ok) { showAuthError(data.error || 'Registrace selhala.'); return; }
+    setAuthUI(data);
+    await loadData();
+    showList();
+  } catch { showAuthError('Chyba připojení k serveru.'); }
+}
+
+function shareTrip() {
+  if (!currentTrip) return;
+  const url = `${location.origin}/#share-${currentTrip.id}`;
+  navigator.clipboard.writeText(url).then(() => {
+    const btn = document.getElementById('btn-share');
+    const orig = btn.textContent;
+    btn.textContent = 'Zkopírováno!';
+    setTimeout(() => btn.textContent = orig, 2000);
+  });
+}
+
+async function doLogout() {
+  await fetch('/api/auth/logout', { method: 'POST' });
+  setAuthUI(null);
+  trips = [];
+  showAuth();
+}
+
+/* ── INIT ── */
+async function init() {
+  // Check for public share URL: /#share-TRIPID
+  const shareMatch = location.hash.match(/^#share-(.+)$/);
+  if (shareMatch) {
+    try {
+      const r = await fetch(`/api/trips/public/${encodeURIComponent(shareMatch[1])}`);
+      if (r.ok) {
+        const trip = await r.json();
+        document.getElementById('view-auth').style.display = 'none';
+        showDetail(trip);
+        return;
+      }
+    } catch {}
+  }
+  // Check session
+  try {
+    const r = await fetch('/api/auth/me');
+    if (r.ok) {
+      const user = await r.json();
+      setAuthUI(user);
+      await loadData();
+      showList();
+    } else {
+      showAuth();
+    }
+  } catch {
+    showAuth();
+  }
+}
+init();
+</script>
+</body>
+</html>

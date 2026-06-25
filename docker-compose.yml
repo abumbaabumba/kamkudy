@@ -1,0 +1,13 @@
+services:
+  map-server:
+    build: .
+    container_name: map-server
+    restart: unless-stopped
+    ports:
+      - "3456:3456"
+    volumes:
+      # Propojení celého aktuálního adresáře pod /app uvnitř kontejneru
+      # Jakákoliv tvá změna přes Claude Code v server.mjs nebo HTML se ihned propíše
+      - .:/app
+      # Skryjeme před Dockerem tvoji složku node_modules (chceme ty nainstalované v něm)
+      - /app/node_modules

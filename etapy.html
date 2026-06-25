@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Etapy</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.4.0/mapbox-gl.css" rel="stylesheet">
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.4.0/mapbox-gl.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: #f7f7f7; color: #222; height: 100vh; overflow: hidden; }
+
+  #map { width: 100%; height: 100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    position: absolute;
+    top: 16px; left: 16px;
+    background: #fff;
+    border-radius: 10px;
+    border: 1px solid #e0e0e0;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.10);
+    width: 220px;
+    overflow: hidden;
+    z-index: 5;
+  }
+  .sidebar-title {
+    padding: 0.75rem 1rem 0.6rem;
+    font-size: 0.65rem; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: #999;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .stage-item {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.65rem 1rem;
+    cursor: pointer;
+    transition: background 0.12s;
+    border-bottom: 1px solid #f5f5f5;
+  }
+  .stage-item:last-child { border-bottom: none; }
+  .stage-item:hover { background: #f7f7f7; }
+  .stage-item.active { background: #f0f4ff; }
+  .stage-num {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: #2b2b2b; color: #fff;
+    font-size: 0.7rem; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .stage-info { flex: 1; min-width: 0; }
+  .stage-label { font-size: 0.7rem; color: #aaa; text-transform: uppercase; letter-spacing: 0.06em; }
+  .stage-name { font-size: 0.92rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Marker */
+  .marker {
+    width: 32px; height: 32px;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    border: 2.5px solid #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.22);
+    cursor: pointer;
+  }
+  .marker-inner {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    transform: rotate(45deg);
+    font-size: 0.7rem; font-weight: 700; color: #fff;
+  }
+
+  /* Popup */
+  .mapboxgl-popup-content {
+    font-family: 'Inter', sans-serif;
+    padding: 0.8rem 1rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+    border: 1px solid #e8e8e8;
+    min-width: 120px;
+  }
+  .popup-stage { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.08em; color: #aaa; margin-bottom: 2px; }
+  .popup-name { font-size: 0.95rem; font-weight: 600; }
+  .mapboxgl-popup-close-button { font-size: 1rem; color: #999; }
+
+  /* Export buttons */
+  .export-bar {
+    position: absolute;
+    bottom: 24px; right: 56px;
+    display: flex; gap: 8px;
+    z-index: 5;
+  }
+  .btn-export {
+    background: #fff;
+    border: 1px solid #d4d4d4;
+    border-radius: 6px;
+    color: #444;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.72rem; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 0.5rem 0.9rem;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 0.45rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .btn-export:hover { background: #f5f5f5; border-color: #bbb; }
+  .btn-export.loading { opacity: 0.55; pointer-events: none; }
+</style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="sidebar-title">Etapy</div>
+  <div id="stage-list"></div>
+</div>
+
+<!-- Export buttons -->
+<div class="export-bar">
+  <button class="btn-export" id="btn-export-png" onclick="exportPNG()">
+    <svg width="13" height="13" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M7 1v8M4 6l3 3 3-3M2 10v2h10v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    PNG
+  </button>
+  <button class="btn-export" id="btn-export-svg" onclick="exportSVG()">
+    <svg width="13" height="13" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M7 1v8M4 6l3 3 3-3M2 10v2h10v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    SVG
+  </button>
+</div>
+
+<script>
+mapboxgl.accessToken = 'YOUR_MAPBOX_TOKEN_HERE';
+
+const stages = [
+  { num: 1, name: 'Innsbruck',    lng: 11.4041, lat: 47.2692, color: '#e74c3c' },
+  { num: 2, name: 'Val Martello', lng: 10.7480, lat: 46.5750, color: '#e67e22' },
+  { num: 3, name: 'Arco',         lng: 10.8805, lat: 45.9193, color: '#27ae60' },
+  { num: 4, name: 'Trento',       lng: 11.1217, lat: 46.0748, color: '#2980b9' },
+  { num: 5, name: 'Bolzano',      lng: 11.3548, lat: 46.4983, color: '#8e44ad' },
+];
+
+const map = new mapboxgl.Map({
+  container: 'map',
+  style: 'mapbox://styles/mapbox/light-v11',
+  center: [11.05, 46.55],
+  zoom: 7.5,
+  preserveDrawingBuffer: true,
+});
+
+map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'bottom-right');
+
+const markers = [];
+let activePopup = null;
+
+map.on('load', () => {
+  applyBWStyle();
+
+  // Dedicated line layer for coastlines — reads from the same source as the 'water' fill,
+  // but as a line type so it reliably draws polygon edges (fill-outline-color is unreliable).
+  // Filtered to exclude lakes (class != 'lake') so only sea/ocean coastlines show.
+
+  map.addSource('route', {
+    type: 'geojson',
+    data: {
+      type: 'Feature',
+      geometry: { type: 'LineString', coordinates: stages.map(s => [s.lng, s.lat]) }
+    }
+  });
+  map.addLayer({
+    id: 'route-line', type: 'line', source: 'route',
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: { 'line-color': '#000000', 'line-width': 1.5, 'line-opacity': 0.5 }
+  });
+
+  map.addSource('stage-points', {
+    type: 'geojson',
+    data: {
+      type: 'FeatureCollection',
+      features: stages.map(s => ({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [s.lng, s.lat] }
+      }))
+    }
+  });
+  map.addLayer({
+    id: 'stage-circles',
+    type: 'circle',
+    source: 'stage-points',
+    paint: {
+      'circle-radius': 5,
+      'circle-color': '#000000',
+      'circle-stroke-width': 2,
+      'circle-stroke-color': '#ffffff',
+    }
+  });
+
+  stages.forEach((stage, i) => {
+    const el = document.createElement('div');
+    el.className = 'marker';
+    el.style.background = stage.color;
+    el.innerHTML = `<div class="marker-inner">${stage.num}</div>`;
+
+    const popup = new mapboxgl.Popup({ offset: 28, closeButton: true })
+      .setHTML(`<div class="popup-stage">Etapa ${stage.num}</div><div class="popup-name">${stage.name}</div>`);
+
+    const marker = new mapboxgl.Marker({ element: el, anchor: 'bottom-left' })
+      .setLngLat([stage.lng, stage.lat])
+      .setPopup(popup)
+      .addTo(map);
+
+    markers.push(marker);
+    el.addEventListener('click', () => setActive(i));
+  });
+
+  buildSidebar();
+});
+
+function buildSidebar() {
+  document.getElementById('stage-list').innerHTML = stages.map((s, i) => `
+    <div class="stage-item" id="item-${i}" onclick="flyTo(${i})">
+      <div class="stage-num" style="background:${s.color}">${s.num}</div>
+      <div class="stage-info">
+        <div class="stage-label">Etapa ${s.num}</div>
+        <div class="stage-name">${s.name}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function flyTo(i) {
+  const s = stages[i];
+  map.flyTo({ center: [s.lng, s.lat], zoom: 10, speed: 1.2 });
+  setActive(i);
+  if (activePopup) activePopup.remove();
+  markers[i].togglePopup();
+  activePopup = markers[i].getPopup();
+}
+
+function setActive(i) {
+  document.querySelectorAll('.stage-item').forEach((el, j) => el.classList.toggle('active', j === i));
+}
+
+function applyBWStyle() {
+  map.getStyle().layers.forEach(layer => {
+    const id = layer.id;
+    const type = layer.type;
+
+    try {
+      if (type === 'background') {
+        map.setPaintProperty(id, 'background-color', '#ffffff');
+
+      } else if (type === 'fill') {
+        map.setPaintProperty(id, 'fill-color', '#ffffff');
+        map.setPaintProperty(id, 'fill-opacity', 1);
+
+        if (id.includes('water')) {
+          map.setLayoutProperty(id, 'visibility', 'none');
+        } else {
+          map.setPaintProperty(id, 'fill-outline-color', 'rgba(0,0,0,0)');
+        }
+
+      } else if (type === 'line') {
+        if (id.includes('admin-0')) {
+          // National borders — thicker, fully opaque
+          map.setPaintProperty(id, 'line-color', '#000000');
+          map.setPaintProperty(id, 'line-opacity', 1);
+          map.setPaintProperty(id, 'line-width', 2.5);
+          map.setPaintProperty(id, 'line-blur', 0);
+          map.setLayoutProperty(id, 'line-cap', 'round');
+          map.setLayoutProperty(id, 'line-join', 'round');
+          map.setLayoutProperty(id, 'visibility', 'visible');
+        } else if (id.includes('admin-1')) {
+          // Regional borders — thinner, semi-transparent
+          map.setPaintProperty(id, 'line-color', '#000000');
+          map.setPaintProperty(id, 'line-opacity', 0.25);
+          map.setPaintProperty(id, 'line-width', 0.75);
+          map.setPaintProperty(id, 'line-blur', 0);
+          map.setLayoutProperty(id, 'line-cap', 'round');
+          map.setLayoutProperty(id, 'line-join', 'round');
+          map.setLayoutProperty(id, 'visibility', 'visible');
+        } else {
+          map.setLayoutProperty(id, 'visibility', 'none');
+        }
+
+      } else if (type === 'symbol') {
+        map.setPaintProperty(id, 'text-color', '#000000');
+        map.setPaintProperty(id, 'text-halo-color', '#ffffff');
+        map.setPaintProperty(id, 'text-halo-width', 1);
+        map.setLayoutProperty(id, 'icon-image', '');
+        map.setLayoutProperty(id, 'visibility', 'visible');
+      }
+    } catch (_) {}
+  });
+}
+
+// ── PNG export — base map only, no overlays ──
+function exportPNG() {
+  const btn = document.getElementById('btn-export-png');
+  btn.classList.add('loading');
+  btn.textContent = 'Generuji…';
+
+  // Hide vector overlay layers rendered on canvas
+  const vectorLayers = ['route-line', 'stage-circles'];
+  vectorLayers.forEach(id => {
+    if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none');
+  });
+
+  map.once('render', () => {
+    requestAnimationFrame(() => {
+      const canvas = map.getCanvas();
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = 'etapy-mapa.png';
+      a.click();
+
+      // Restore vector layers
+      vectorLayers.forEach(id => {
+        if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'visible');
+      });
+
+      btn.classList.remove('loading');
+      btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 1v8M4 6l3 3 3-3M2 10v2h10v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> PNG`;
+    });
+  });
+  map.triggerRepaint();
+}
+
+// ── SVG export — map PNG + vector overlays ──
+function exportSVG() {
+  const btn = document.getElementById('btn-export-svg');
+  btn.classList.add('loading');
+  btn.textContent = 'Generuji…';
+
+  map.once('render', () => {
+    requestAnimationFrame(() => {
+      const canvas = map.getCanvas();
+      const W = canvas.width;
+      const H = canvas.height;
+      const dpr = window.devicePixelRatio || 1;
+      const pngData = canvas.toDataURL('image/png');
+
+      const pts = stages.map(s => {
+        const p = map.project([s.lng, s.lat]);
+        return { ...s, x: p.x * dpr, y: p.y * dpr };
+      });
+
+      const routePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+
+      // Teardrop marker path (same visual as CSS marker)
+      function markerPath(cx, cy, r) {
+        const x = cx - r * 0.3;
+        const y = cy - r * 0.3;
+        return `M${x},${y - r} a${r},${r} 0 1,1 ${r * 1.4},${r * 1.4} Z`;
+      }
+
+      const markersSVG = pts.map(p => {
+        const r = 12 * dpr;
+        const cx = p.x - r * 0.3;
+        const cy = p.y - r * 0.3;
+        return `
+  <g>
+    <path d="${markerPath(p.x, p.y, r)}"
+      fill="${p.color}" stroke="#fff" stroke-width="${2 * dpr}"/>
+    <text x="${cx}" y="${cy + 4 * dpr}" text-anchor="middle"
+      font-family="Inter,Arial,sans-serif" font-size="${9 * dpr}" font-weight="700"
+      fill="#fff">${p.num}</text>
+  </g>`;
+      }).join('');
+
+      const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+  width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <image href="${pngData}" x="0" y="0" width="${W}" height="${H}"/>
+  <path d="${routePath}" fill="none" stroke="#999"
+    stroke-width="${2 * dpr}" stroke-dasharray="${3 * dpr},${3 * dpr}" stroke-opacity="0.6"
+    stroke-linecap="round"/>
+  ${markersSVG}
+</svg>`;
+
+      const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'etapy.svg';
+      a.click();
+      URL.revokeObjectURL(url);
+
+      btn.classList.remove('loading');
+      btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 1v8M4 6l3 3 3-3M2 10v2h10v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> SVG`;
+    });
+  });
+  map.triggerRepaint();
+}
+</script>
+</body>
+</html>
