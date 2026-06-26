@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nový výlet — redesign v3 (viditelnost)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ink: #1a1a1a;
+    --ink-soft: #4a4a4a;
+    --ink-mute: #8a8a85;
+    --paper: #ededea;
+    --paper-soft: #f3f2ef;
+    --white: #fff;
+    --surface: #e6e5e0;
+    --surface-2: #d8d6d0;
+    --border: #d0cec7;
+    --border-strong: #b5b3aa;
+    --forest: #2d4a2b;
+    --forest-soft: #e8efe5;
+    --warning: #b67700;
+    --warning-soft: #fdf6e3;
+    --danger: #b8362a;
+    --danger-soft: #fdf2f1;
+    --info: #2d5fb8;
+    --info-soft: #eef3fc;
+    --success: #1a8a3f;
+    --success-soft: #ebf6ee;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.06);
+    --shadow-lg: 0 12px 40px rgba(0,0,0,0.10);
+    --shadow-footer: 0 -4px 12px rgba(0,0,0,0.04);
+    --radius-sm: 4px;
+    --radius: 8px;
+    --radius-lg: 12px;
+    --radius-pill: 999px;
+  }
+
+  html, body { height: 100%; }
+
+  /* ═══════════════════════════════════════════ */
+  /*  ICONS — Material Symbols Outlined           */
+  /* ═══════════════════════════════════════════ */
+  .icon {
+    font-family: 'Material Symbols Outlined';
+    font-weight: normal;
+    font-style: normal;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    -webkit-font-feature-settings: 'liga';
+    -webkit-font-smoothing: antialiased;
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    font-size: 1.05rem;
+    user-select: none;
+    vertical-align: middle;
+  }
+  .icon.sm { font-size: 0.92rem; }
+  .icon.lg { font-size: 1.25rem; }
+  .icon.xl { font-size: 1.5rem; }
+  .icon.filled { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 20; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    padding: 2rem 1rem;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  /* ─────────── MODAL SHELL ─────────── */
+  .modal {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 760px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 4rem);
+  }
+
+  .modal-header {
+    padding: 1.3rem 1.7rem;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .modal-title { font-size: 1.15rem; font-weight: 600; letter-spacing: -0.01em; }
+  .modal-title-meta { font-size: 0.78rem; color: var(--ink-mute); font-weight: 400; margin-left: 0.6rem; }
+  .modal-close {
+    background: none; border: none; cursor: pointer;
+    color: var(--ink-mute); font-size: 1.1rem; line-height: 1;
+    padding: 0.4rem; border-radius: var(--radius-sm);
+    transition: background 0.12s, color 0.12s;
+  }
+  .modal-close:hover { background: var(--surface); color: var(--ink); }
+
+  /* ─────────── REVIEW STATUS BAR ─────────── */
+  .review-bar {
+    display: none;
+    padding: 0.75rem 1.7rem;
+    font-size: 0.82rem;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    gap: 0.7rem;
+    flex-shrink: 0;
+  }
+  .review-bar.show { display: flex; }
+  .review-bar.is-pending { background: var(--warning-soft); color: #6d4900; }
+  .review-bar.is-approved { background: var(--success-soft); color: #0a4a1f; }
+  .review-bar.is-rejected { background: var(--danger-soft); color: #6e2018; }
+  .review-bar-icon {
+    flex-shrink: 0;
+    width: 1.2rem; height: 1.2rem;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.78rem; font-weight: 600;
+  }
+  .review-bar.is-pending .review-bar-icon { background: var(--warning); color: white; }
+  .review-bar.is-approved .review-bar-icon { background: var(--success); color: white; }
+  .review-bar.is-rejected .review-bar-icon { background: var(--danger); color: white; }
+  .review-bar-content { flex: 1; line-height: 1.4; }
+  .review-bar-content strong { font-weight: 600; }
+  .review-bar-content .reason { display: block; font-size: 0.76rem; margin-top: 0.2rem; opacity: 0.85; }
+
+  .modal-body { padding: 1.7rem 1.7rem 2rem; overflow-y: auto; flex: 1; }
+
+  /* ─────────── SECTIONS ─────────── */
+  .section { margin-bottom: 2.2rem; }
+  .section:last-child { margin-bottom: 0; }
+  .section-head {
+    display: flex; align-items: baseline; gap: 0.6rem;
+    margin-bottom: 1.1rem; padding-bottom: 0.55rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    font-size: 0.72rem; font-weight: 500; letter-spacing: 0.05em;
+    color: var(--ink-mute); font-variant-numeric: tabular-nums;
+  }
+  .section-title {
+    font-size: 0.78rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.09em; color: var(--ink);
+  }
+  .section-hint { font-size: 0.75rem; color: var(--ink-mute); margin-left: auto; }
+
+  /* ─────────── FORM PRIMITIVES ─────────── */
+  .field { margin-bottom: 1.05rem; }
+  .field:last-child { margin-bottom: 0; }
+  .label {
+    display: flex; align-items: center; gap: 0.35rem;
+    font-size: 0.78rem; font-weight: 500; color: var(--ink);
+    margin-bottom: 0.4rem;
+  }
+  .label-req { color: var(--danger); font-weight: 500; }
+  .label-opt { font-size: 0.72rem; color: var(--ink-mute); font-weight: 400; margin-left: 0.25rem; }
+  .input, .textarea, .select {
+    width: 100%; font-family: inherit; font-size: 0.92rem;
+    color: var(--ink); background: var(--white);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 0.6rem 0.85rem; outline: none;
+    transition: border-color 0.13s, box-shadow 0.13s;
+  }
+  .input::placeholder, .textarea::placeholder { color: #b8b8b4; }
+  .input:focus, .textarea:focus, .select:focus {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px rgba(26,26,26,0.06);
+  }
+  .input.is-error, .rich-wrap.is-error, .date-row.is-error .input, .select.is-error {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px rgba(184,54,42,0.08);
+  }
+  .field-error {
+    font-size: 0.74rem; color: var(--danger);
+    margin-top: 0.35rem; display: none;
+    align-items: center; gap: 0.3rem;
+  }
+  .field.has-error .field-error { display: flex; }
+  .field-error::before { content: '⚠'; font-size: 0.78rem; }
+
+  /* ─────────── DATE RANGE ─────────── */
+  .date-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; align-items: center; }
+  .date-row.is-single { grid-template-columns: 1fr; }
+  .date-input-wrap { position: relative; }
+  .date-input-wrap::before {
+    content: ''; position: absolute;
+    left: 0.85rem; top: 50%; transform: translateY(-50%);
+    width: 14px; height: 14px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a5a5a' stroke-width='2'><rect x='3' y='4' width='18' height='18' rx='2' ry='2'/><line x1='16' y1='2' x2='16' y2='6'/><line x1='8' y1='2' x2='8' y2='6'/><line x1='3' y1='10' x2='21' y2='10'/></svg>");
+    background-size: contain; background-repeat: no-repeat;
+    pointer-events: none;
+  }
+  .date-input-wrap .input { padding-left: 2.2rem; }
+  .day-toggle {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    font-size: 0.78rem; color: var(--ink-soft);
+    cursor: pointer; user-select: none; margin-top: 0.5rem;
+  }
+  .day-toggle input { accent-color: var(--ink); }
+
+  /* ─────────── RICH EDITOR ─────────── */
+  .rich-wrap {
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--white); overflow: hidden;
+    transition: border-color 0.13s, box-shadow 0.13s;
+  }
+  .rich-wrap:focus-within { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(26,26,26,0.06); }
+  .rich-toolbar {
+    display: flex; align-items: center; gap: 0.15rem;
+    padding: 0.3rem 0.45rem; background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .rich-btn {
+    background: transparent; border: 1px solid transparent;
+    border-radius: 4px; width: 1.7rem; height: 1.7rem;
+    cursor: pointer; font-size: 0.82rem; font-family: inherit;
+    color: var(--ink-soft); display: flex;
+    align-items: center; justify-content: center;
+    transition: background 0.1s, color 0.1s;
+  }
+  .rich-btn:hover { background: var(--white); color: var(--ink); border-color: var(--border); }
+  .rich-sep { width: 1px; height: 1rem; background: var(--border); margin: 0 0.15rem; }
+  .rich-select {
+    font-family: inherit; font-size: 0.76rem;
+    border: 1px solid transparent; background: transparent;
+    color: var(--ink-soft); padding: 0 0.4rem; height: 1.7rem;
+    cursor: pointer; border-radius: 4px; outline: none;
+  }
+  .rich-select:hover { background: var(--white); border-color: var(--border); }
+  .rich-content {
+    padding: 0.7rem 0.9rem; min-height: 90px; outline: none;
+    font-size: 0.92rem; font-family: inherit;
+    color: var(--ink); line-height: 1.6;
+  }
+  .rich-content[contenteditable]:empty::before {
+    content: attr(data-placeholder);
+    color: #b8b8b4; pointer-events: none;
+  }
+  .rich-content p { margin: 0; }
+  .rich-content p + p { margin-top: 0.5rem; }
+  .rich-content ul { padding-left: 1.3rem; margin: 0.3rem 0; }
+  .rich-content h2 { font-size: 1.05rem; font-weight: 600; margin: 0.6rem 0 0.2rem; }
+  .rich-content h3 { font-size: 0.95rem; font-weight: 600; margin: 0.5rem 0 0.15rem; }
+
+  /* ─────────── OVERVIEW ─────────── */
+  .overview-wrap-rel { position: relative; }
+  .overview-help-btn {
+    position: absolute; right: 0.45rem; top: 50%;
+    transform: translateY(-50%);
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 4px; padding: 0.25rem 0.55rem;
+    font-size: 0.7rem; color: var(--ink-soft);
+    cursor: pointer; font-family: inherit;
+    display: flex; align-items: center; gap: 0.25rem;
+    transition: background 0.12s;
+  }
+  .overview-help-btn:hover { background: var(--white); }
+  .overview-field .input { padding-right: 5rem; }
+
+  /* ─────────── ETAPY ─────────── */
+  .import-zip {
+    display: flex; align-items: center; gap: 0.8rem;
+    background: var(--info-soft); border: 1px solid #c5d3ec;
+    border-radius: var(--radius); padding: 0.85rem 1rem;
+    margin-bottom: 0.7rem; cursor: pointer;
+    transition: background 0.13s, border-color 0.13s;
+  }
+  .import-zip:hover { background: #e3ecf9; border-color: #a8bde0; }
+  .import-zip-icon {
+    flex-shrink: 0; width: 36px; height: 36px;
+    background: var(--white); border: 1px solid #c5d3ec;
+    border-radius: var(--radius-sm); display: flex;
+    align-items: center; justify-content: center; color: var(--info);
+  }
+  .import-zip-icon svg { width: 18px; height: 18px; }
+  .import-zip-body { flex: 1; min-width: 0; }
+  .import-zip-title { font-size: 0.88rem; font-weight: 600; color: var(--info); margin-bottom: 0.1rem; }
+  .import-zip-sub { font-size: 0.76rem; color: var(--ink-soft); }
+  .import-zip-arrow { color: var(--info); flex-shrink: 0; font-size: 1.1rem; }
+  .or-divider {
+    display: flex; align-items: center; gap: 0.7rem;
+    margin: 0.8rem 0; color: var(--ink-mute);
+    font-size: 0.7rem; text-transform: uppercase;
+    letter-spacing: 0.1em; font-weight: 500;
+  }
+  .or-divider::before, .or-divider::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+  .leg-list { display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 0.7rem; }
+  .leg {
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--white); overflow: hidden;
+    transition: border-color 0.13s, box-shadow 0.13s;
+  }
+  .leg.open { border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
+  .leg-head {
+    display: flex; align-items: center; gap: 0.7rem;
+    padding: 0.7rem 0.85rem; cursor: pointer; user-select: none;
+    background: var(--surface); transition: background 0.12s;
+  }
+  .leg-head:hover { background: var(--surface-2); }
+  .leg.open .leg-head { background: var(--white); border-bottom: 1px solid var(--border); }
+  .leg-num { font-size: 0.78rem; font-weight: 600; color: var(--ink-mute); font-variant-numeric: tabular-nums; min-width: 1.2rem; }
+  .leg-name { font-size: 0.92rem; font-weight: 500; color: var(--ink); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .leg-stats { display: flex; gap: 0.4rem; flex-shrink: 0; }
+  .leg-stat { font-size: 0.72rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 0.25rem; }
+  .leg-stat .icon { font-size: 0.85rem; }
+  .leg-toggle { color: var(--ink-mute); font-size: 0.7rem; transition: transform 0.2s; flex-shrink: 0; }
+  .leg.open .leg-toggle { transform: rotate(180deg); }
+  .leg-remove {
+    background: none; border: none; cursor: pointer;
+    color: var(--ink-mute); width: 1.5rem; height: 1.5rem;
+    border-radius: 4px; display: flex;
+    align-items: center; justify-content: center;
+    font-size: 0.9rem; flex-shrink: 0;
+    transition: background 0.12s, color 0.12s;
+  }
+  .leg-remove:hover { background: var(--danger-soft); color: var(--danger); }
+  .leg-body { padding: 1.1rem 1rem 1.2rem; background: var(--surface); display: none; }
+  .leg.open .leg-body { display: block; }
+
+  /* Generic add button */
+  .btn-add {
+    width: 100%; background: transparent;
+    border: 1.5px dashed var(--border-strong);
+    border-radius: var(--radius); padding: 0.65rem;
+    font-size: 0.82rem; font-weight: 500;
+    color: var(--ink-soft); cursor: pointer; font-family: inherit;
+    transition: border-color 0.13s, color 0.13s, background 0.13s;
+  }
+  .btn-add:hover { border-color: var(--ink); color: var(--ink); background: var(--surface); }
+
+  /* ─────────── DOPRAVA ─────────── */
+  .transport-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .transport-col-title {
+    display: flex; align-items: center; gap: 0.4rem;
+    font-size: 0.76rem; font-weight: 500;
+    color: var(--ink-soft); margin-bottom: 0.5rem;
+  }
+  .transport-col-title::before {
+    content: ''; width: 6px; height: 6px;
+    border-radius: 50%; background: #1EAE00; flex-shrink: 0;
+  }
+  .transport-col-title.col-back::before { background: var(--ink-mute); }
+  .transport-list { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 0.45rem; }
+  .transport-row { display: flex; gap: 0.3rem; align-items: center; }
+  .transport-row .input { flex: 1; font-size: 0.8rem; padding: 0.45rem 0.65rem; }
+
+  /* ═══════════════════════════════════════════
+     VIDITELNOST — radio cards
+     ═══════════════════════════════════════════ */
+  .visibility-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .vis-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    padding: 0.9rem 1rem;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: border-color 0.13s, background 0.13s, box-shadow 0.13s;
+    position: relative;
+  }
+  .vis-option:hover { border-color: var(--border-strong); background: var(--surface); }
+  .vis-option.is-selected {
+    border-color: var(--ink);
+    background: var(--white);
+    box-shadow: 0 0 0 3px rgba(26,26,26,0.05);
+  }
+  .vis-option input[type="radio"] {
+    margin: 0.18rem 0 0;
+    accent-color: var(--ink);
+    flex-shrink: 0;
+  }
+  .vis-icon {
+    flex-shrink: 0;
+    width: 32px; height: 32px;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    margin-top: -0.05rem;
+  }
+  .vis-icon .icon { font-size: 1.1rem; color: var(--ink-soft); }
+  .vis-option.is-selected .vis-icon { background: var(--forest-soft); }
+  .vis-option.is-selected .vis-icon .icon { color: var(--forest); }
+  .vis-body { flex: 1; min-width: 0; }
+  .vis-title {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 0.1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .vis-badge {
+    font-size: 0.65rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.12rem 0.42rem;
+    border-radius: 3px;
+    background: var(--surface);
+    color: var(--ink-soft);
+  }
+  .vis-badge.is-default { background: var(--forest-soft); color: var(--forest); }
+  .vis-desc {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    line-height: 1.45;
+  }
+
+  /* ═══════════════════════════════════════════
+     PUBLIC METADATA (region, difficulty, season)
+     ═══════════════════════════════════════════ */
+  .public-meta {
+    display: none;
+    margin-top: 1.1rem;
+    padding: 1.1rem;
+    background: var(--forest-soft);
+    border-radius: var(--radius);
+    border: 1px solid #c5d3c1;
+  }
+  .public-meta.show { display: block; }
+  .public-meta-title {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--ink-soft);
+    margin-bottom: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .public-meta-title .icon { font-size: 0.95rem; }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem;
+    margin-bottom: 0.85rem;
+  }
+  .meta-grid .field { margin-bottom: 0; }
+
+  /* Difficulty pills */
+  /* Style pills (pěší / cyklo / gravel / MTB) */
+  .style-pills {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.4rem;
+  }
+  .style-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0.7rem;
+    font-size: 0.82rem;
+    font-weight: 500;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s, color 0.12s, box-shadow 0.12s;
+    color: var(--ink-soft);
+    user-select: none;
+  }
+  .style-pill:hover { background: var(--surface); border-color: var(--border-strong); }
+  .style-pill.is-active {
+    background: var(--white);
+    color: var(--ink);
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px rgba(26,26,26,0.06);
+  }
+  .style-pill input { display: none; }
+  .style-pill-icon {
+    font-size: 1.15rem;
+    flex-shrink: 0;
+    width: 1.4rem;
+    text-align: center;
+  }
+  .style-pill-body { flex: 1; min-width: 0; }
+  .style-pill-label { line-height: 1.2; }
+  .style-pill-hint {
+    font-size: 0.68rem;
+    color: var(--ink-mute);
+    font-weight: 400;
+    margin-top: 0.1rem;
+    line-height: 1.2;
+  }
+  .style-pill.is-active .style-pill-hint { color: var(--ink-soft); }
+
+  /* Region — auto-detected with edit affordance */
+  .region-wrap { position: relative; }
+  .region-detected-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.68rem;
+    color: var(--success);
+    background: var(--success-soft);
+    border: 1px solid #c5e1cf;
+    padding: 0.1rem 0.4rem;
+    border-radius: 3px;
+    font-weight: 500;
+    margin-left: 0.4rem;
+  }
+  .region-detected-badge::before {
+    content: '✦';
+    font-size: 0.7rem;
+  }
+  .region-edit-hint {
+    font-size: 0.72rem;
+    color: var(--ink-mute);
+    margin-top: 0.3rem;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .region-no-gpx-hint {
+    font-size: 0.72rem;
+    color: var(--ink-mute);
+    margin-top: 0.3rem;
+    font-style: italic;
+  }
+
+
+  /* Season checkboxes — chip style */
+  .season-chips {
+    display: flex;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+  }
+  .season-chip {
+    padding: 0.4rem 0.7rem;
+    font-size: 0.78rem;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s, color 0.12s;
+    color: var(--ink-soft);
+    user-select: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .season-chip:hover { background: var(--surface); border-color: var(--border-strong); }
+  .season-chip.is-active {
+    background: var(--ink);
+    color: var(--white);
+    border-color: var(--ink);
+  }
+  .season-chip input { display: none; }
+
+  /* Whitelist hint */
+  .whitelist-hint {
+    display: none;
+    margin-top: 0.85rem;
+    padding: 0.7rem 0.85rem;
+    background: var(--success-soft);
+    border: 1px solid #c5e1cf;
+    border-radius: var(--radius);
+    font-size: 0.78rem;
+    color: #0a4a1f;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  .whitelist-hint.hide { display: none; }
+  .whitelist-hint-icon {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    color: var(--success);
+    margin-top: 0.1rem;
+  }
+  .whitelist-hint-icon .icon { font-size: 1.05rem; }
+  .whitelist-hint strong { font-weight: 600; }
+
+  /* Review notice for first-time submitters */
+  .review-notice {
+    display: none;
+    margin-top: 0.85rem;
+    padding: 0.7rem 0.85rem;
+    background: var(--warning-soft);
+    border: 1px solid #e8d59c;
+    border-radius: var(--radius);
+    font-size: 0.78rem;
+    color: #6d4900;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  .review-notice.hide { display: none; }
+  .review-notice-icon {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    color: var(--warning);
+    margin-top: 0.1rem;
+  }
+  .review-notice-icon .icon { font-size: 1.05rem; }
+
+  /* ─────────── FOOTER ─────────── */
+  .modal-footer {
+    padding: 1rem 1.7rem; border-top: 1px solid var(--border);
+    background: var(--white); display: flex;
+    align-items: center; justify-content: space-between;
+    gap: 1rem; box-shadow: var(--shadow-footer);
+    flex-shrink: 0; border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  }
+  .footer-status {
+    font-size: 0.76rem; color: var(--ink-mute);
+    display: flex; align-items: center; gap: 0.45rem;
+    transition: color 0.2s;
+  }
+  .footer-status .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--ink-mute); flex-shrink: 0;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .footer-status.is-saving { color: var(--ink-soft); }
+  .footer-status.is-saving .dot { background: var(--info); animation: pulse 1.2s ease-in-out infinite; }
+  .footer-status.is-saved { color: var(--success); }
+  .footer-status.is-saved .dot { background: var(--success); }
+  .footer-status.is-dirty { color: var(--ink-mute); }
+  .footer-status.is-dirty .dot { background: var(--ink-mute); }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.4); opacity: 0.5; }
+  }
+
+  .footer-actions { display: flex; align-items: center; gap: 0.5rem; }
+  .btn {
+    font-family: inherit; font-weight: 500; cursor: pointer;
+    border-radius: var(--radius);
+    transition: background 0.13s, color 0.13s, transform 0.05s;
+    white-space: nowrap; line-height: 1;
+    display: inline-flex; align-items: center; gap: 0.4rem;
+  }
+  .btn:active { transform: translateY(0.5px); }
+  .btn-primary {
+    background: var(--ink); color: var(--white);
+    border: 1px solid var(--ink);
+    padding: 0.7rem 1.3rem; font-size: 0.85rem;
+  }
+  .btn-primary:hover { background: #000; }
+  .btn-text {
+    background: transparent; color: var(--ink-soft);
+    border: none; padding: 0.7rem 0.8rem; font-size: 0.85rem;
+    text-decoration: underline; text-decoration-color: transparent;
+    text-underline-offset: 3px;
+  }
+  .btn-text:hover { color: var(--ink); text-decoration-color: var(--border-strong); }
+
+  /* ─────────── DEMO ─────────── */
+  .demo-note {
+    max-width: 760px; margin: 0 auto 1.5rem;
+    padding: 0.85rem 1.1rem; background: var(--paper-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 0.78rem; color: var(--ink-soft); line-height: 1.55;
+  }
+  .demo-note strong { color: var(--ink); font-weight: 600; }
+  .demo-controls {
+    max-width: 760px; margin: 1rem auto 0;
+    display: flex; gap: 0.5rem; flex-wrap: wrap;
+    justify-content: center;
+  }
+  .demo-btn {
+    font-family: inherit; font-size: 0.74rem;
+    background: var(--white); color: var(--ink-soft);
+    border: 1px solid var(--border); border-radius: 4px;
+    padding: 0.4rem 0.7rem; cursor: pointer;
+    transition: background 0.12s;
+  }
+  .demo-btn:hover { background: var(--surface); color: var(--ink); }
+  .demo-btn.is-active { background: var(--ink); color: var(--white); border-color: var(--ink); }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    body { padding: 0; }
+    .modal { max-width: 100%; border-radius: 0; min-height: 100vh; max-height: 100vh; }
+    .modal-footer { border-radius: 0; }
+    .transport-grid, .date-row, .meta-grid { grid-template-columns: 1fr; }
+    .demo-note, .demo-controls { display: none; }
+    .style-pills { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div style="width:100%;max-width:760px;">
+
+<div class="demo-note">
+  <strong>Mockup v4:</strong> sekce <em>04 Viditelnost</em> rozšířena — odstraněna subjektivní náročnost, přidán <strong>styl výletu</strong> (pěší / silniční / gravel / MTB), <strong>region se načítá automaticky z GPX</strong> (zelený badge „automaticky z trasy"), sezóna zůstává. Schválení slíbeno do 24 hodin. Vyzkoušej tlačítko „má/nemá GPX" pro test fallbacku regionu.
+</div>
+
+<div class="modal">
+
+  <!-- HEADER -->
+  <div class="modal-header">
+    <div>
+      <span class="modal-title" id="modal-title-text">Upravit výlet</span>
+      <span class="modal-title-meta" id="modal-title-meta">— Šumava — Modrava až Kvilda</span>
+    </div>
+    <button class="modal-close" title="Zavřít"><span class="icon">close</span></button>
+  </div>
+
+  <!-- REVIEW STATUS BAR (jen u public + reviewStatus) -->
+  <div class="review-bar" id="review-bar">
+    <div class="review-bar-icon" id="review-bar-icon"><span class="icon">schedule</span></div>
+    <div class="review-bar-content" id="review-bar-content">
+      <strong>Čeká na schválení.</strong> Výlet bude na úvodce zobrazen po kontrole adminem (obvykle do 24 hodin).
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="modal-body">
+
+    <!-- SECTION 1: ZÁKLAD -->
+    <div class="section">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <span class="section-title">Základ</span>
+      </div>
+
+      <div class="field">
+        <label class="label">Název výletu <span class="label-req">*</span></label>
+        <input class="input" type="text" value="Šumava — Modrava až Kvilda"
+               placeholder="např. Šumava — Modrava až Kvilda" data-required>
+      </div>
+
+      <div class="field">
+        <label class="label">Datum <span class="label-req">*</span></label>
+        <div class="date-row" id="date-row">
+          <div class="date-input-wrap"><input class="input" type="date" value="2026-03-23" data-required></div>
+          <div class="date-input-wrap"><input class="input" type="date" value="2026-03-25" data-required></div>
+        </div>
+        <label class="day-toggle">
+          <input type="checkbox" id="single-day-toggle" onchange="toggleSingleDay(this)">
+          Jednodenní výlet
+        </label>
+      </div>
+
+      <div class="field">
+        <label class="label">Popis <span class="label-opt">— volitelný</span></label>
+        <div class="rich-wrap">
+          <div class="rich-toolbar">
+            <select class="rich-select" onchange="execRich('formatBlock', this.value); this.value='p'">
+              <option value="p">Odstavec</option>
+              <option value="h2">Nadpis</option>
+              <option value="h3">Podnadpis</option>
+            </select>
+            <span class="rich-sep"></span>
+            <button class="rich-btn" onmousedown="event.preventDefault();execRich('bold')"><b>B</b></button>
+            <button class="rich-btn" onmousedown="event.preventDefault();execRich('italic')"><i>I</i></button>
+            <span class="rich-sep"></span>
+            <button class="rich-btn" onmousedown="event.preventDefault();execRich('insertUnorderedList')">•—</button>
+          </div>
+          <div class="rich-content" contenteditable="true"
+               data-placeholder="Pár slov o výletu…"><p>Třídenní pochod přes nejhezčí část Šumavy. Vlakem do Modravy, pěšky do Kvildy, autobusem zpět.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: TRASA -->
+    <div class="section">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <span class="section-title">Trasa</span>
+      </div>
+
+      <div class="field overview-field">
+        <label class="label">Celková mapa výletu <span class="label-opt">— volitelná</span></label>
+        <div class="overview-wrap-rel">
+          <input class="input" type="text" placeholder="URL z mapy.cz nebo iframe kód…"
+                 value="https://mapy.cz/turisticka?...">
+          <button class="overview-help-btn"><span class="icon sm">info</span> Nápověda</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="label">Etapy</label>
+
+        <div class="import-zip">
+          <div class="import-zip-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <div class="import-zip-body">
+            <div class="import-zip-title">Importovat z mapy.cz</div>
+            <div class="import-zip-sub">Nahraj ZIP s GPX trasami</div>
+          </div>
+          <div class="import-zip-arrow"><span class="icon">arrow_forward</span></div>
+        </div>
+
+        <div class="or-divider"><span>nebo přidat ručně</span></div>
+
+        <div class="leg-list">
+          <div class="leg">
+            <div class="leg-head" onclick="toggleLeg(this)">
+              <span class="leg-num">01</span>
+              <span class="leg-name">Modrava → Antýgl</span>
+              <div class="leg-stats">
+                <span class="leg-stat"><span class="icon sm">route</span> 12,4 km</span>
+                <span class="leg-stat"><span class="icon sm">trending_up</span> 280 m</span>
+              </div>
+              <span class="leg-toggle"><span class="icon sm">expand_more</span></span>
+              <button class="leg-remove" onclick="event.stopPropagation()"><span class="icon sm">close</span></button>
+            </div>
+          </div>
+          <div class="leg">
+            <div class="leg-head" onclick="toggleLeg(this)">
+              <span class="leg-num">02</span>
+              <span class="leg-name">Antýgl → Horská Kvilda</span>
+              <div class="leg-stats">
+                <span class="leg-stat"><span class="icon sm">route</span> 9,8 km</span>
+                <span class="leg-stat"><span class="icon sm">trending_up</span> 195 m</span>
+              </div>
+              <span class="leg-toggle"><span class="icon sm">expand_more</span></span>
+              <button class="leg-remove" onclick="event.stopPropagation()"><span class="icon sm">close</span></button>
+            </div>
+          </div>
+          <div class="leg">
+            <div class="leg-head" onclick="toggleLeg(this)">
+              <span class="leg-num">03</span>
+              <span class="leg-name">Horská Kvilda → Kvilda</span>
+              <div class="leg-stats">
+                <span class="leg-stat"><span class="icon sm">route</span> 5,2 km</span>
+                <span class="leg-stat"><span class="icon sm">trending_up</span> 65 m</span>
+              </div>
+              <span class="leg-toggle"><span class="icon sm">expand_more</span></span>
+              <button class="leg-remove" onclick="event.stopPropagation()"><span class="icon sm">close</span></button>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-add">+ Přidat etapu ručně</button>
+      </div>
+    </div>
+
+    <!-- SECTION 3: DOPRAVA -->
+    <div class="section">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <span class="section-title">Doprava</span>
+        <span class="section-hint">URL z IDOS</span>
+      </div>
+
+      <div class="transport-grid">
+        <div>
+          <div class="transport-col-title">Tam</div>
+          <div class="transport-list" id="transport-list-there"></div>
+          <button class="btn-add" onclick="addTransportRow('there')">+ Přidat spoj</button>
+        </div>
+        <div>
+          <div class="transport-col-title col-back">Zpět</div>
+          <div class="transport-list" id="transport-list-back"></div>
+          <button class="btn-add" onclick="addTransportRow('back')">+ Přidat spoj</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 4: VIDITELNOST -->
+    <div class="section">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <span class="section-title">Viditelnost</span>
+        <span class="section-hint">Kdo výlet uvidí</span>
+      </div>
+
+      <div class="visibility-options" id="visibility-options">
+
+        <label class="vis-option" data-value="private">
+          <input type="radio" name="visibility" value="private">
+          <div class="vis-icon"><span class="icon">lock</span></div>
+          <div class="vis-body">
+            <div class="vis-title">Soukromý</div>
+            <div class="vis-desc">Vidíš ho jen ty po přihlášení. Sdílecí odkaz nefunguje.</div>
+          </div>
+        </label>
+
+        <label class="vis-option is-selected" data-value="unlisted">
+          <input type="radio" name="visibility" value="unlisted" checked>
+          <div class="vis-icon"><span class="icon">link</span></div>
+          <div class="vis-body">
+            <div class="vis-title">
+              Sdílený odkazem
+              <span class="vis-badge is-default">Výchozí</span>
+            </div>
+            <div class="vis-desc">Vidí ho každý, kdo zná URL. Nezobrazí se na úvodní stránce.</div>
+          </div>
+        </label>
+
+        <label class="vis-option" data-value="public">
+          <input type="radio" name="visibility" value="public">
+          <div class="vis-icon"><span class="icon">public</span></div>
+          <div class="vis-body">
+            <div class="vis-title">Veřejný</div>
+            <div class="vis-desc">Po schválení adminem se zobrazí na úvodní stránce. Ostatní mohou „Byl jsem tam" a přidávat komentáře.</div>
+          </div>
+        </label>
+
+      </div>
+
+      <!-- Public metadata (zobrazí se jen u public) -->
+      <div class="public-meta" id="public-meta">
+        <div class="public-meta-title"><span class="icon">public</span>Informace pro úvodní stránku</div>
+
+        <!-- Styl výletu — pěší / cyklo / gravel / MTB -->
+        <div class="field">
+          <label class="label">Styl výletu <span class="label-req">*</span></label>
+          <div class="style-pills" id="style-pills">
+            <label class="style-pill is-active" data-value="hiking">
+              <input type="radio" name="trip-style" value="hiking" checked>
+              <span class="style-pill-icon"><span class="icon lg">hiking</span></span>
+              <span class="style-pill-body">
+                <span class="style-pill-label">Pěší</span>
+                <span class="style-pill-hint">Turistika, pochod</span>
+              </span>
+            </label>
+            <label class="style-pill" data-value="road">
+              <input type="radio" name="trip-style" value="road">
+              <span class="style-pill-icon"><span class="icon lg">directions_bike</span></span>
+              <span class="style-pill-body">
+                <span class="style-pill-label">Silniční cyklo</span>
+                <span class="style-pill-hint">Asfalt, závodka</span>
+              </span>
+            </label>
+            <label class="style-pill" data-value="gravel">
+              <input type="radio" name="trip-style" value="gravel">
+              <span class="style-pill-icon"><span class="icon lg">directions_bike</span></span>
+              <span class="style-pill-body">
+                <span class="style-pill-label">Gravel</span>
+                <span class="style-pill-hint">Lesní cesty, smíšený terén</span>
+              </span>
+            </label>
+            <label class="style-pill" data-value="mtb">
+              <input type="radio" name="trip-style" value="mtb">
+              <span class="style-pill-icon"><span class="icon lg">terrain</span></span>
+              <span class="style-pill-body">
+                <span class="style-pill-label">MTB</span>
+                <span class="style-pill-hint">Singletracky, technický terén</span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Region — auto-detect z GPX, ručně přepsatelné -->
+        <div class="field">
+          <label class="label" id="region-label-wrap">
+            Region <span class="label-req">*</span>
+            <span class="region-detected-badge" id="region-detected-badge" style="display:none;">
+              automaticky z trasy
+            </span>
+          </label>
+          <div class="region-wrap">
+            <select class="select" id="region-select" data-public-required>
+              <option value="">— region se načte z GPX, nebo vyber ručně —</option>
+              <option>Šumava</option>
+              <option>Český les</option>
+              <option>Krkonoše</option>
+              <option>Jeseníky</option>
+              <option>Beskydy</option>
+              <option>Jizerské hory</option>
+              <option>Krušné hory</option>
+              <option>Orlické hory</option>
+              <option>Brdy</option>
+              <option>České středohoří</option>
+              <option>Moravský kras</option>
+              <option>Pálava</option>
+              <option>Český ráj</option>
+              <option>Vysočina</option>
+              <option>Bílé Karpaty</option>
+              <option>Slovensko</option>
+              <option>Polsko</option>
+              <option>Rakousko</option>
+              <option>Německo</option>
+              <option>Jiný region</option>
+            </select>
+          </div>
+          <div class="region-edit-hint" id="region-edit-hint" style="display:none;">
+            Není to ono? Vyber jiný region z nabídky výše.
+          </div>
+          <div class="region-no-gpx-hint" id="region-no-gpx-hint" style="display:none;">
+            Žádná etapa nemá GPX trasu — region vyber ručně.
+          </div>
+        </div>
+
+        <!-- Sezóna -->
+        <div class="field">
+          <label class="label">Vhodná sezóna <span class="label-opt">— vyber všechny, které platí</span></label>
+          <div class="season-chips" id="season-chips">
+            <label class="season-chip" data-value="spring">
+              <input type="checkbox" value="spring"> <span class="icon sm">local_florist</span> Jaro
+            </label>
+            <label class="season-chip" data-value="summer">
+              <input type="checkbox" value="summer"> <span class="icon sm">wb_sunny</span> Léto
+            </label>
+            <label class="season-chip" data-value="autumn">
+              <input type="checkbox" value="autumn"> <span class="icon sm">eco</span> Podzim
+            </label>
+            <label class="season-chip" data-value="winter">
+              <input type="checkbox" value="winter"> <span class="icon sm">ac_unit</span> Zima
+            </label>
+          </div>
+        </div>
+
+        <!-- Whitelist hint (zobrazí se uživateli s ≥3 schválenými) -->
+        <div class="whitelist-hint hide" id="whitelist-hint">
+          <div class="whitelist-hint-icon"><span class="icon filled">check_circle</span></div>
+          <div>
+            <strong>Ověřený přispěvatel</strong> — máš 3+ schválené výlety, tenhle půjde na úvodku <strong>automaticky bez čekání</strong>.
+          </div>
+        </div>
+
+        <!-- Review notice (zobrazí se ostatním) -->
+        <div class="review-notice" id="review-notice">
+          <div class="review-notice-icon"><span class="icon">warning</span></div>
+          <div>
+            Před zveřejněním projde výlet <strong>kontrolou adminem</strong> (obvykle do 24 hodin). Dozvíš se to e-mailem.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div class="modal-footer">
+    <div class="footer-status is-dirty" id="status">
+      <span class="dot"></span>
+      <span id="status-text">Neuloženo</span>
+    </div>
+    <div class="footer-actions">
+      <button class="btn btn-text">Zrušit</button>
+      <button class="btn btn-primary" id="btn-save">
+        <span id="save-label">Uložit výlet</span>
+        <span style="opacity:0.6;font-size:0.78rem;margin-left:0.15rem;">⏎</span>
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- DEMO CONTROLS — scenarios -->
+<div class="demo-controls">
+  <button class="demo-btn is-active" onclick="setScenario('new', this)">▶ Nový výlet (default)</button>
+  <button class="demo-btn" onclick="setScenario('whitelisted', this)">▶ Whitelist přispěvatel</button>
+  <button class="demo-btn" onclick="setScenario('pending', this)">▶ Čeká na schválení</button>
+  <button class="demo-btn" onclick="setScenario('approved', this)">▶ Schválený výlet</button>
+  <button class="demo-btn" onclick="setScenario('rejected', this)">▶ Zamítnutý výlet</button>
+  <button class="demo-btn" onclick="toggleGpxAvailable(this)">▶ Přepnout: má/nemá GPX</button>
+</div>
+
+</div>
+
+<script>
+  /* RICH EDITOR */
+  function execRich(cmd, val) {
+    document.execCommand(cmd, false, val || null);
+  }
+
+  /* LEG TOGGLE */
+  function toggleLeg(headEl) {
+    headEl.closest('.leg').classList.toggle('open');
+  }
+
+  /* DATE SINGLE TOGGLE */
+  function toggleSingleDay(cb) {
+    const row = document.getElementById('date-row');
+    const dateTo = row.querySelectorAll('.date-input-wrap')[1];
+    if (cb.checked) {
+      row.classList.add('is-single');
+      dateTo.style.display = 'none';
+    } else {
+      row.classList.remove('is-single');
+      dateTo.style.display = '';
+    }
+  }
+
+  /* TRANSPORT */
+  function addTransportRow(dir) {
+    const list = document.getElementById(dir === 'there' ? 'transport-list-there' : 'transport-list-back');
+    const row = document.createElement('div');
+    row.className = 'transport-row';
+    row.innerHTML = `
+      <input class="input" type="text" placeholder="URL z idos.cz">
+      <button class="leg-remove" onclick="this.closest('.transport-row').remove()"><span class="icon sm">close</span></button>
+    `;
+    list.appendChild(row);
+    row.querySelector('input').focus();
+  }
+
+  /* VISIBILITY — radio cards */
+  const visOptions = document.querySelectorAll('.vis-option');
+  const publicMeta = document.getElementById('public-meta');
+
+  visOptions.forEach(opt => {
+    opt.addEventListener('click', (e) => {
+      // Pokud kliknul na input, nech default
+      visOptions.forEach(o => o.classList.remove('is-selected'));
+      opt.classList.add('is-selected');
+      const value = opt.dataset.value;
+      opt.querySelector('input[type="radio"]').checked = true;
+      togglePublicMeta(value === 'public');
+      updateSaveButton(value);
+    });
+  });
+
+  function togglePublicMeta(show) {
+    if (show) {
+      publicMeta.classList.add('show');
+      // Při výběru "veřejný" zkus auto-detect region (simulace)
+      attemptRegionAutoDetect();
+    } else {
+      publicMeta.classList.remove('show');
+    }
+  }
+
+  // Simulace auto-detect regionu z GPX
+  // V produkci: zavolat backend endpoint /api/detect-region s pole lat/lon
+  // bodů ze všech etap s GPX, který vrátí nejpravděpodobnější region.
+  let _hasGpxInLegs = true; // simulace: true = etapy mají GPX, false = nemají
+  function attemptRegionAutoDetect() {
+    const select = document.getElementById('region-select');
+    const badge = document.getElementById('region-detected-badge');
+    const editHint = document.getElementById('region-edit-hint');
+    const noGpxHint = document.getElementById('region-no-gpx-hint');
+
+    // Pokud region je už vybraný uživatelem, neměníme
+    if (select.value && select.dataset.autoDetected !== 'true') return;
+
+    if (_hasGpxInLegs) {
+      // Simulace: GPX existuje → vyber "Šumava" (v reálu: backend volání)
+      select.value = 'Šumava';
+      select.dataset.autoDetected = 'true';
+      badge.style.display = 'inline-flex';
+      editHint.style.display = 'flex';
+      noGpxHint.style.display = 'none';
+    } else {
+      select.value = '';
+      delete select.dataset.autoDetected;
+      badge.style.display = 'none';
+      editHint.style.display = 'none';
+      noGpxHint.style.display = 'block';
+    }
+  }
+
+  // Když uživatel ručně změní region, zruš auto-detect badge
+  document.getElementById('region-select').addEventListener('change', (e) => {
+    const select = e.target;
+    const badge = document.getElementById('region-detected-badge');
+    delete select.dataset.autoDetected;
+    badge.style.display = 'none';
+  });
+
+  function updateSaveButton(visibility) {
+    const label = document.getElementById('save-label');
+    if (visibility === 'public') {
+      // Pokud whitelist, jiný text
+      const isWhitelisted = !document.getElementById('whitelist-hint').classList.contains('hide');
+      label.textContent = isWhitelisted ? 'Publikovat výlet' : 'Odeslat ke schválení';
+    } else {
+      label.textContent = 'Uložit výlet';
+    }
+  }
+
+  /* STYLE PILLS (pěší / cyklo / gravel / MTB) — radio, jeden vybraný */
+  document.querySelectorAll('.style-pill').forEach(pill => {
+    const input = pill.querySelector('input');
+    if (input.checked) pill.classList.add('is-active');
+    input.addEventListener('change', () => {
+      // Pri change radia: odebrat is-active z všech, přidat na vybraný
+      document.querySelectorAll('.style-pill').forEach(p => p.classList.remove('is-active'));
+      if (input.checked) pill.classList.add('is-active');
+    });
+  });
+
+  /* SEASON CHIPS — toggle is-active podle stavu checkboxu uvnitř */
+  document.querySelectorAll('.season-chip').forEach(chip => {
+    const input = chip.querySelector('input');
+    // Inicializace — pokud je checkbox checked při loadu, ukázat aktivní stav
+    if (input.checked) chip.classList.add('is-active');
+    // Při změně inputu (label spustí native toggle) aktualizovat třídu
+    input.addEventListener('change', () => {
+      chip.classList.toggle('is-active', input.checked);
+    });
+  });
+
+  /* DEMO SCENARIOS */
+  function setScenario(name, btn) {
+    document.querySelectorAll('.demo-btn').forEach(b => b.classList.remove('is-active'));
+    btn.classList.add('is-active');
+
+    const reviewBar = document.getElementById('review-bar');
+    const reviewBarIcon = document.getElementById('review-bar-icon');
+    const reviewBarContent = document.getElementById('review-bar-content');
+    const whitelistHint = document.getElementById('whitelist-hint');
+    const reviewNotice = document.getElementById('review-notice');
+    const modalTitle = document.getElementById('modal-title-text');
+    const modalMeta = document.getElementById('modal-title-meta');
+
+    // Reset
+    reviewBar.classList.remove('show', 'is-pending', 'is-approved', 'is-rejected');
+    whitelistHint.classList.add('hide');
+    reviewNotice.classList.remove('hide');
+    modalTitle.textContent = 'Upravit výlet';
+    modalMeta.textContent = '— Šumava — Modrava až Kvilda';
+
+    if (name === 'new') {
+      modalTitle.textContent = 'Nový výlet';
+      modalMeta.textContent = '— rozepsaný draft';
+      // Default unlisted, žádný metabar nutný
+      selectVisibility('unlisted');
+    } else if (name === 'whitelisted') {
+      whitelistHint.classList.remove('hide');
+      reviewNotice.classList.add('hide');
+      selectVisibility('public');
+    } else if (name === 'pending') {
+      reviewBar.classList.add('show', 'is-pending');
+      reviewBarIcon.innerHTML = '<span class="icon">schedule</span>';
+      reviewBarContent.innerHTML = '<strong>Čeká na schválení.</strong> Výlet bude na úvodce zobrazen po kontrole adminem (obvykle do 24 hodin).';
+      selectVisibility('public');
+    } else if (name === 'approved') {
+      reviewBar.classList.add('show', 'is-approved');
+      reviewBarIcon.innerHTML = '<span class="icon">check</span>';
+      reviewBarContent.innerHTML = '<strong>Výlet je veřejný na úvodce.</strong> Schváleno 18. 5. 2026, zobrazení: 42 ×, „Byl jsem tam": 3.';
+      selectVisibility('public');
+    } else if (name === 'rejected') {
+      reviewBar.classList.add('show', 'is-rejected');
+      reviewBarIcon.innerHTML = '<span class="icon">close</span>';
+      reviewBarContent.innerHTML = '<strong>Zamítnuto.</strong><span class="reason">Důvod: U etap chybí popisy. Doplň prosím, co lze cestou vidět, a odešli znovu.</span>';
+      selectVisibility('public');
+    }
+  }
+
+  function selectVisibility(value) {
+    visOptions.forEach(o => {
+      o.classList.toggle('is-selected', o.dataset.value === value);
+      o.querySelector('input[type="radio"]').checked = (o.dataset.value === value);
+    });
+    togglePublicMeta(value === 'public');
+    updateSaveButton(value);
+  }
+
+  /* DEMO: přepnout, zda etapy mají GPX (pro test region auto-detect) */
+  function toggleGpxAvailable(btn) {
+    _hasGpxInLegs = !_hasGpxInLegs;
+    btn.textContent = _hasGpxInLegs
+      ? '▶ Přepnout: má GPX (aktuálně: ano)'
+      : '▶ Přepnout: má GPX (aktuálně: ne)';
+    // Reset region select a znovu spustit detect
+    const select = document.getElementById('region-select');
+    select.value = '';
+    delete select.dataset.autoDetected;
+    document.getElementById('region-detected-badge').style.display = 'none';
+    if (document.querySelector('.vis-option.is-selected').dataset.value === 'public') {
+      attemptRegionAutoDetect();
+    }
+  }
+
+  /* INIT */
+  setScenario('new', document.querySelector('.demo-btn'));
+</script>
+
+</body>
+</html>

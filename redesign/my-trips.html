@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moje výlety — kam–kudy</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1a1a;
+    --ink-soft: #4a4a4a;
+    --ink-mute: #8a8a85;
+    --paper: #ededea;
+    --paper-soft: #f3f2ef;
+    --white: #fff;
+    --surface: #e6e5e0;
+    --surface-2: #d8d6d0;
+    --border: #d0cec7;
+    --border-strong: #b5b3aa;
+    --forest: #2d4a2b;
+    --warning: #b67700;
+    --warning-soft: #fdf6e3;
+    --danger: #b8362a;
+    --danger-soft: #fdf2f1;
+    --success: #1a8a3f;
+    --success-soft: #ebf6ee;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.06);
+    --shadow-lg: 0 12px 40px rgba(0,0,0,0.10);
+    --radius: 8px;
+    --radius-lg: 12px;
+    --radius-pill: 999px;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  /* ═══════════════════════════════════════════ */
+  /*  ICONS — Google Material Symbols Outlined   */
+  /* ═══════════════════════════════════════════ */
+  .icon {
+    font-family: 'Material Symbols Outlined';
+    font-weight: normal;
+    font-style: normal;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    -webkit-font-feature-settings: 'liga';
+    -webkit-font-smoothing: antialiased;
+    /* opsz=20 (optical size), weight=400 (medium), grade=0, fill=0 (outlined) */
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    font-size: 1.05rem;
+    user-select: none;
+  }
+  .icon.sm { font-size: 0.95rem; }
+  .icon.lg { font-size: 1.2rem; }
+
+  /* ═══════════════════════════════════════════ */
+  /*  HEADER                                      */
+  /* ═══════════════════════════════════════════ */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 1.4rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+  .logo {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 2.2rem;
+  }
+  .nav-link {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration: none;
+    transition: color 0.12s;
+    position: relative;
+  }
+  .nav-link:hover { color: var(--forest); }
+  .nav-link.is-current {
+    color: var(--ink);
+  }
+  .nav-link.is-current::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--ink);
+    border-radius: 2px;
+  }
+  .nav-cta {
+    background: var(--ink);
+    color: var(--white);
+    padding: 0.65rem 1.3rem;
+    border-radius: var(--radius);
+    font-weight: 600;
+    transition: background 0.13s;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.92rem;
+    margin-left: 0.5rem;
+  }
+  .nav-cta:hover { background: #000; }
+
+  /* ═══════════════════════════════════════════ */
+  /*  PAGE HEADER                                 */
+  /* ═══════════════════════════════════════════ */
+  .page-header {
+    max-width: 1180px;
+    margin: 2.5rem auto 0;
+    padding: 0 2rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+  .page-title-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .page-title {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+  .page-subtitle {
+    font-size: 1rem;
+    color: var(--ink-soft);
+  }
+  .page-subtitle strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .btn-add-trip {
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    background: var(--ink);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    padding: 0.8rem 1.4rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: background 0.13s, transform 0.05s;
+    white-space: nowrap;
+  }
+  .btn-add-trip:hover { background: #000; }
+  .btn-add-trip:active { transform: translateY(0.5px); }
+  .btn-add-trip .icon { font-size: 1.15rem; }
+
+  /* ═══════════════════════════════════════════ */
+  /*  TABS / FILTER PILLS                         */
+  /* ═══════════════════════════════════════════ */
+  .tabs-bar {
+    max-width: 1180px;
+    margin: 2rem auto 0;
+    padding: 0 2rem;
+  }
+  .tabs-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0;
+  }
+  .tab-pill {
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 500;
+    background: transparent;
+    color: var(--ink-soft);
+    border: none;
+    padding: 0.7rem 1rem 0.85rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    transition: color 0.13s;
+    position: relative;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+  .tab-pill:hover { color: var(--ink); }
+  .tab-pill.is-active {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+    font-weight: 600;
+  }
+  .tab-count {
+    font-size: 0.78rem;
+    color: var(--ink-mute);
+    background: var(--paper-soft);
+    border-radius: var(--radius-pill);
+    padding: 0.1rem 0.55rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+  }
+  .tab-pill.is-active .tab-count {
+    background: var(--ink);
+    color: white;
+  }
+  .tab-pill.is-warning .tab-count {
+    background: var(--warning-soft);
+    color: var(--warning);
+  }
+  .tab-pill.is-warning.is-active .tab-count {
+    background: var(--warning);
+    color: white;
+  }
+  .tab-pill.is-danger .tab-count {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+  .tab-pill.is-danger.is-active .tab-count {
+    background: var(--danger);
+    color: white;
+  }
+
+  /* ═══════════════════════════════════════════ */
+  /*  GALLERY                                     */
+  /* ═══════════════════════════════════════════ */
+  .gallery {
+    max-width: 1180px;
+    margin: 1.5rem auto 0;
+    padding: 0 2rem;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.3rem;
+  }
+
+  /* ─── CARD ─── */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    position: relative;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+  .card-thumb {
+    aspect-ratio: 16 / 10;
+    background: var(--surface);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .card-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  /* Visibility badge — top-left */
+  .card-vis-badge {
+    position: absolute;
+    top: 0.55rem;
+    left: 0.55rem;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 0.22rem 0.55rem 0.22rem 0.5rem;
+    border-radius: 5px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    line-height: 1.3;
+  }
+  .card-vis-badge.is-pending {
+    background: var(--warning-soft);
+    color: var(--warning);
+    border: 1px solid #e8d59c;
+  }
+  .card-vis-badge.is-rejected {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border: 1px solid #ecc5c1;
+  }
+  .card-vis-badge.is-approved {
+    background: var(--success-soft);
+    color: var(--success);
+    border: 1px solid #c5e1cf;
+  }
+  .vis-icon { font-size: 0.85rem; line-height: 1; }
+
+  /* Style badge — top-right (same as gallery) */
+  .card-style-badge {
+    position: absolute;
+    top: 0.55rem;
+    right: 0.55rem;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 0.2rem 0.55rem 0.2rem 0.45rem;
+    border-radius: 5px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    line-height: 1.3;
+  }
+  .style-icon { font-size: 0.92rem; line-height: 1; flex-shrink: 0; }
+
+  .card-body {
+    padding: 0.85rem 0.95rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .card-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.005em;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .card-title:hover { color: var(--forest); }
+  .card-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .card-meta-left {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .card-meta-sep { color: var(--border-strong); }
+  .card-been {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--ink-soft);
+  }
+
+  /* Review notice — overlay on thumbnail bottom */
+  .card-notice {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0.5rem 0.7rem;
+    font-size: 0.74rem;
+    line-height: 1.35;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .card-notice.is-pending {
+    background: rgba(253, 246, 227, 0.94);
+    color: #5c3d00;
+  }
+  .card-notice.is-rejected {
+    background: rgba(253, 242, 241, 0.94);
+    color: #6e2018;
+  }
+  .card-notice .icon {
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+  .card-notice-text {
+    flex: 1;
+    min-width: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Actions footer */
+  .card-actions {
+    margin-top: auto;
+    padding: 0.7rem 0.95rem 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-top: 1px solid var(--paper-soft);
+    margin-top: 0.7rem;
+  }
+  .card-action {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    padding: 0.35rem 0.55rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+    line-height: 1.3;
+  }
+  .card-action:hover {
+    background: var(--paper-soft);
+    color: var(--ink);
+  }
+  .card-action.is-primary {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .card-action.is-danger:hover {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+  .card-action.is-disabled {
+    color: var(--ink-mute);
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  .card-action.is-disabled:hover { background: transparent; color: var(--ink-mute); }
+  .card-action-icon {
+    font-size: 0.95rem;
+    line-height: 1;
+  }
+  .card-action-divider {
+    width: 1px;
+    height: 1rem;
+    background: var(--border);
+    margin: 0 0.2rem;
+  }
+
+  /* ═══════════════════════════════════════════ */
+  /*  EMPTY STATE                                 */
+  /* ═══════════════════════════════════════════ */
+  .empty-state {
+    max-width: 540px;
+    margin: 3rem auto 0;
+    text-align: center;
+    padding: 3rem 2rem;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+  }
+  .empty-state-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 0.6rem;
+  }
+  .empty-state-text {
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+    line-height: 1.55;
+    margin-bottom: 1.5rem;
+  }
+  .empty-state-actions {
+    display: flex;
+    gap: 0.6rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .btn-secondary {
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 500;
+    background: var(--white);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.7rem 1.2rem;
+    cursor: pointer;
+    transition: background 0.13s, border-color 0.13s;
+  }
+  .btn-secondary:hover {
+    background: var(--paper-soft);
+    border-color: var(--border-strong);
+  }
+
+  /* ═══════════════════════════════════════════ */
+  /*  FOOTER                                      */
+  /* ═══════════════════════════════════════════ */
+  .footer-brand {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 2rem;
+    margin-top: 5rem;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .footer-brand-logo {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+
+  /* ═══════════════════════════════════════════ */
+  /*  RESPONSIVE                                  */
+  /* ═══════════════════════════════════════════ */
+  @media (max-width: 1024px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+    .page-header, .tabs-bar, .gallery { padding: 0 2rem; }
+  }
+  @media (max-width: 720px) {
+    .header-inner { padding: 1rem; gap: 0.8rem; }
+    .nav { gap: 1rem; }
+    .nav-link { display: none; }
+    .nav-link.is-current { display: inline-flex; }
+    .page-header, .tabs-bar, .gallery { padding: 0 1rem; }
+    .page-title { font-size: 1.5rem; }
+    .grid { grid-template-columns: repeat(2, 1fr); }
+    .tab-pill { font-size: 0.85rem; padding: 0.6rem 0.7rem 0.75rem; }
+  }
+  @media (max-width: 480px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-inner">
+    <a href="#" class="logo">kam–kudy</a>
+    <nav class="nav">
+      <a href="#" class="nav-link">O projektu</a>
+      <a href="#" class="nav-link">Kodex</a>
+      <a href="#" class="nav-link is-current">Moje výlety</a>
+      <button class="nav-cta">Odhlásit se</button>
+    </nav>
+  </div>
+</header>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div class="page-title-wrap">
+    <h1 class="page-title">Moje výlety</h1>
+    <p class="page-subtitle"><strong>12</strong> výletů celkem · <strong>5</strong> veřejných na úvodce</p>
+  </div>
+  <button class="btn-add-trip" id="btn-add-trip">
+    <span id="btn-add-trip-icon"></span>
+    Přidat nový výlet
+  </button>
+</div>
+
+<!-- TABS -->
+<div class="tabs-bar">
+  <div class="tabs-row" id="tabs">
+    <button class="tab-pill is-active" data-filter="all" onclick="setTab(this)">
+      <span>Vše</span><span class="tab-count">12</span>
+    </button>
+    <button class="tab-pill is-warning" data-filter="pending" onclick="setTab(this)">
+      <span class="icon sm">schedule</span><span>Čekající</span><span class="tab-count">2</span>
+    </button>
+    <button class="tab-pill is-danger" data-filter="rejected" onclick="setTab(this)">
+      <span class="icon sm">close</span><span>Zamítnuté</span><span class="tab-count">1</span>
+    </button>
+    <button class="tab-pill" data-filter="public" onclick="setTab(this)">
+      <span class="icon sm">public</span><span>Veřejné</span><span class="tab-count">5</span>
+    </button>
+    <button class="tab-pill" data-filter="unlisted" onclick="setTab(this)">
+      <span class="icon sm">link</span><span>Sdílené</span><span class="tab-count">3</span>
+    </button>
+    <button class="tab-pill" data-filter="private" onclick="setTab(this)">
+      <span class="icon sm">lock</span><span>Soukromé</span><span class="tab-count">1</span>
+    </button>
+  </div>
+</div>
+
+<!-- GALLERY -->
+<section class="gallery">
+  <div class="grid" id="grid">
+    <!-- Cards generated by JS -->
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer-brand">
+  <div class="footer-brand-logo">kam–kudy</div>
+</footer>
+
+<script>
+  /* Trip data — mixed visibility states */
+  const trips = [
+    // Public approved (on homepage)
+    { name: 'Ústí nad Labem – Plzeň přes České středohoří', legs: 5, km: 171.1, up: 1840, been: 15, style: 'gravel', visibility: 'public', reviewStatus: 'approved', img: 'https://images.unsplash.com/photo-1486870591958-9b9d0d1dda99?w=600&h=400&fit=crop' },
+    { name: 'Modrava – Antýgl – Horská Kvilda', legs: 3, km: 27.4, up: 540, been: 12, style: 'hiking', visibility: 'public', reviewStatus: 'approved', img: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&h=400&fit=crop' },
+    { name: 'Pustevny – Radhošť', legs: 1, km: 34.7, up: 1120, been: 8, style: 'mtb', visibility: 'public', reviewStatus: 'approved', img: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&h=400&fit=crop' },
+    { name: 'Krkonošská hřebenovka', legs: 5, km: 78.2, up: 2340, been: 23, style: 'hiking', visibility: 'public', reviewStatus: 'approved', img: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=600&h=400&fit=crop' },
+    { name: 'Pálava na kole', legs: 1, km: 52.9, up: 380, been: 7, style: 'road', visibility: 'public', reviewStatus: 'approved', img: 'https://images.unsplash.com/photo-1454496522488-7a8e488e8606?w=600&h=400&fit=crop' },
+
+    // Public pending review
+    { name: 'Žďárské vrchy okruh', legs: 2, km: 62.1, up: 820, been: 0, style: 'gravel', visibility: 'public', reviewStatus: 'pending', img: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400&fit=crop' },
+    { name: 'Praděd a vodopády Bílé Opavy', legs: 2, km: 21.8, up: 680, been: 0, style: 'hiking', visibility: 'public', reviewStatus: 'pending', img: 'https://images.unsplash.com/photo-1465056836041-7f43ac27dcb5?w=600&h=400&fit=crop' },
+
+    // Public rejected
+    { name: 'Rychlovka po obědě', legs: 1, km: 4.2, up: 60, been: 0, style: 'hiking', visibility: 'public', reviewStatus: 'rejected', rejectReason: 'U etap chybí popisy. Doplň prosím, co lze cestou vidět, a odešli znovu.', img: 'https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=600&h=400&fit=crop' },
+
+    // Unlisted
+    { name: 'Brdy hřebenovkou', legs: 1, km: 38.5, up: 750, been: 0, style: 'mtb', visibility: 'unlisted', img: 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=600&h=400&fit=crop' },
+    { name: 'Šumavské pláně', legs: 2, km: 31.6, up: 580, been: 0, style: 'hiking', visibility: 'unlisted', img: 'https://images.unsplash.com/photo-1426604966848-d7adac402bff?w=600&h=400&fit=crop' },
+    { name: 'Slovensko Malá Fatra', legs: 3, km: 65.8, up: 2150, been: 0, style: 'hiking', visibility: 'unlisted', img: 'https://images.unsplash.com/photo-1454942901704-3c44c11b2ad1?w=600&h=400&fit=crop' },
+
+    // Private
+    { name: 'Soukromý rodinný výlet', legs: 1, km: 8.4, up: 120, been: 0, style: 'hiking', visibility: 'private', img: 'https://images.unsplash.com/photo-1572125675722-238a4f1f8722?w=600&h=400&fit=crop' },
+  ];
+
+  /* ─── Icon helpers — Google Material Symbols ───
+     Ligature names rendered as text inside <span class="icon">.
+     Color via CSS color, size via .icon font-size. */
+  function icon(name, extraClass = '') {
+    return `<span class="icon ${extraClass}">${name}</span>`;
+  }
+
+  const styleIcons = {
+    gravel: icon('directions_bike'),
+    hiking: icon('hiking'),
+    mtb:    icon('terrain'),
+    road:   icon('directions_bike'),
+  };
+  const styleLabels = { gravel: 'Gravel', hiking: 'Pěší', mtb: 'MTB', road: 'Silnice' };
+
+  function visBadge(t) {
+    if (t.visibility === 'private') {
+      return { cls: '', icon: icon('lock'), label: 'Soukromý' };
+    } else if (t.visibility === 'unlisted') {
+      return { cls: '', icon: icon('link'), label: 'Sdílený' };
+    } else if (t.visibility === 'public') {
+      if (t.reviewStatus === 'approved') return { cls: 'is-approved', icon: icon('public'),       label: 'Veřejný' };
+      if (t.reviewStatus === 'pending')  return { cls: 'is-pending',  icon: icon('schedule'),     label: 'Čeká' };
+      if (t.reviewStatus === 'rejected') return { cls: 'is-rejected', icon: icon('close'),        label: 'Zamítnuto' };
+    }
+    return { cls: '', icon: icon('lock'), label: 'Soukromý' };
+  }
+
+  function filterTrips(filter) {
+    if (filter === 'all') return trips;
+    if (filter === 'pending')  return trips.filter(t => t.visibility === 'public' && t.reviewStatus === 'pending');
+    if (filter === 'rejected') return trips.filter(t => t.visibility === 'public' && t.reviewStatus === 'rejected');
+    if (filter === 'public')   return trips.filter(t => t.visibility === 'public' && t.reviewStatus === 'approved');
+    if (filter === 'unlisted') return trips.filter(t => t.visibility === 'unlisted');
+    if (filter === 'private')  return trips.filter(t => t.visibility === 'private');
+    return [];
+  }
+
+  function renderCards(filter) {
+    const grid = document.getElementById('grid');
+    grid.innerHTML = '';
+    const list = filterTrips(filter);
+
+    if (list.length === 0) {
+      grid.style.display = 'none';
+      // Show empty state inline
+      const existing = document.querySelector('.empty-state');
+      if (existing) existing.remove();
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.innerHTML = `
+        <div class="empty-state-title">V této sekci zatím nic není</div>
+        <div class="empty-state-text">Žádné výlety v tomto stavu. Zkus jinou záložku.</div>
+      `;
+      grid.parentElement.appendChild(empty);
+      return;
+    } else {
+      grid.style.display = '';
+      const existing = document.querySelector('.empty-state');
+      if (existing) existing.remove();
+    }
+
+    list.forEach(t => {
+      const vb = visBadge(t);
+      const isSharable = t.visibility !== 'private';
+      const notice = (t.visibility === 'public' && t.reviewStatus === 'pending')
+        ? `<div class="card-notice is-pending">${icon('schedule')}<div class="card-notice-text">Čeká na schválení adminem (obvykle do 24 hodin).</div></div>`
+        : (t.visibility === 'public' && t.reviewStatus === 'rejected')
+        ? `<div class="card-notice is-rejected">${icon('error')}<div class="card-notice-text"><strong>Zamítnuto:</strong> ${t.rejectReason}</div></div>`
+        : '';
+
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="card-thumb" onclick="openTrip('${t.name}')">
+          <img src="${t.img}" alt="" loading="lazy">
+          <div class="card-vis-badge ${vb.cls}">
+            ${vb.icon}
+            <span>${vb.label}</span>
+          </div>
+          <div class="card-style-badge">
+            ${styleIcons[t.style]}
+            <span>${styleLabels[t.style]}</span>
+          </div>
+          ${notice}
+        </div>
+        <div class="card-body">
+          <div class="card-title" onclick="openTrip('${t.name}')">${t.name}</div>
+          <div class="card-meta-row">
+            <div class="card-meta-left">
+              <span>${t.legs} ${t.legs === 1 ? 'etapa' : (t.legs < 5 ? 'etapy' : 'etap')}</span>
+              <span class="card-meta-sep">|</span>
+              <span>${t.km.toFixed(1)} km</span>
+              <span class="card-meta-sep">|</span>
+              <span>${t.up} m</span>
+            </div>
+            ${t.been > 0 ? `<div class="card-been">${icon('check')}${t.been}</div>` : ''}
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="card-action is-primary" onclick="editTrip('${t.name}')">
+            ${icon('edit')}
+            <span>Upravit</span>
+          </button>
+          <button class="card-action ${isSharable ? '' : 'is-disabled'}" onclick="shareTrip('${t.name}', ${isSharable})">
+            ${icon('share')}
+            <span>Sdílet</span>
+          </button>
+          <span style="margin-left:auto"></span>
+          <button class="card-action is-danger" onclick="deleteTrip('${t.name}')" title="Smazat výlet">
+            ${icon('delete')}
+          </button>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function setTab(btn) {
+    document.querySelectorAll('.tab-pill').forEach(p => p.classList.remove('is-active'));
+    btn.classList.add('is-active');
+    renderCards(btn.dataset.filter);
+  }
+
+  function openTrip(name) {
+    console.log('Open detail:', name);
+  }
+  function editTrip(name) {
+    console.log('Edit trip:', name);
+  }
+  function shareTrip(name, sharable) {
+    if (!sharable) {
+      alert('Soukromý výlet nelze sdílet. Změň ho na "Sdílený odkazem" nebo "Veřejný".');
+      return;
+    }
+    console.log('Copy share link for:', name);
+  }
+  function deleteTrip(name) {
+    if (confirm(`Opravdu smazat výlet "${name}"?\n\nTuto akci nelze vrátit zpět.`)) {
+      console.log('Delete:', name);
+    }
+  }
+
+  /* INIT */
+  document.getElementById('btn-add-trip-icon').innerHTML = icon('add');
+  renderCards('all');
+</script>
+
+</body>
+</html>
